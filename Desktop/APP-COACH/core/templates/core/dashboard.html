@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+<div class="py-4">
+    <h2>Hola, {{ request.user.username }} 👋</h2>
+    <p class="text-muted">Rol: <strong>{{ perfil.rol }}</strong></p>
+    <hr>
+
+    {% if perfil.rol == 'entrenador' %}
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-4 shadow-sm text-center">
+                    <h5>👥 Mis Alumnos</h5>
+                    <p class="text-muted">Gestiona tus alumnos</p>
+                    <a href="{% url 'lista_alumnos' %}" class="btn btn-outline-dark btn-sm">Ver alumnos</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 shadow-sm text-center">
+                    <h5>📋 Rutinas</h5>
+                    <p class="text-muted">Crea y asigna rutinas</p>
+                    <a href="{% url 'lista_rutinas' %}" class="btn btn-outline-dark btn-sm">Ver rutinas</a>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card p-4 shadow-sm text-center">
+                    <h5>📋 Mi Rutina</h5>
+                    <p class="text-muted">Ver rutina de hoy</p>
+                    <a href="{% url 'mi_rutina' %}" class="btn btn-outline-dark btn-sm">Ver rutina</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 shadow-sm text-center">
+                    <h5>📝 Mi Historial</h5>
+                    <p class="text-muted">Anotar cargas de hoy</p>
+                    <a href="{% url 'historial' %}" class="btn btn-outline-dark btn-sm">Ver historial</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-4 shadow-sm text-center">
+                    <h5>📈 Mi Progreso</h5>
+                    <p class="text-muted">Ver evolución por ejercicio</p>
+                    <a href="{% url 'progreso' %}" class="btn btn-outline-dark btn-sm">Ver progreso</a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📋 Mis Rutinas</h2>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalRutina">
+        + Nueva Rutina
+    </button>
+</div>
+
+{% if rutinas %}
+    <div class="row">
+        {% for rutina in rutinas %}
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm p-3">
+                <h5>{{ rutina.nombre }}</h5>
+                <p class="text-muted small mb-1">
+                    👤 {{ rutina.alumno.username }}
+                </p>
+                <p class="text-muted small mb-2">
+                    📅 Desde {{ rutina.fecha_inicio }}
+                </p>
+                {% if rutina.activa %}
+                    <span class="badge bg-success mb-2">Activa</span>
+                {% else %}
+                    <span class="badge bg-secondary mb-2">Inactiva</span>
+                {% endif %}
+                <a href="{% url 'detalle_rutina' rutina.id %}"
+                   class="btn btn-outline-dark btn-sm">
+                    Ver ejercicios →
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5 text-muted">
+        <h4>Aún no tienes rutinas</h4>
+        <p>Crea tu primera rutina con el botón de arriba.</p>
+    </div>
+{% endif %}
+
+<!-- Modal nueva rutina -->
+<div class="modal fade" id="modalRutina" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nueva Rutina</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Crear Rutina</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

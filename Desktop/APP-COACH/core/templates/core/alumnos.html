@@ -1,0 +1,67 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>👥 Mis Alumnos</h2>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+        + Agregar Alumno
+    </button>
+</div>
+
+{% if relaciones %}
+    <div class="row">
+        {% for rel in relaciones %}
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">{{ rel.alumno.username }}</h5>
+                        <p class="text-muted small mb-1">{{ rel.alumno.email }}</p>
+                        <span class="badge bg-secondary">Desde {{ rel.fecha_inicio }}</span>
+                    </div>
+                    <a href="{% url 'eliminar_alumno' rel.alumno.id %}"
+                       class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('¿Eliminar este alumno?')">✕</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5 text-muted">
+        <h4>Aún no tienes alumnos</h4>
+        <p>Agrega tu primer alumno con el botón de arriba.</p>
+    </div>
+{% endif %}
+
+<!-- Modal para agregar alumno -->
+<div class="modal fade" id="modalAgregar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Agregar Alumno</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p class="text-muted small">El alumno debe tener cuenta creada en FitCoach.</p>
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Agregar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

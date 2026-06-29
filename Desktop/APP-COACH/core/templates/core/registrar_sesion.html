@@ -1,0 +1,58 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+<div class="mb-4">
+    <a href="{% url 'mi_rutina' %}" class="text-muted small">← Volver a mi rutina</a>
+    <h2 class="mt-2">📝 Registrar Entrenamiento</h2>
+    <p class="text-muted">{{ rutina.nombre }} · {{ rutina.fecha_inicio }}</p>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h5>Notas generales de la sesión</h5>
+        {{ form_sesion.notas }}
+    </div>
+
+    <h5 class="mb-3">Ejercicios</h5>
+
+    {% for ej in ejercicios %}
+    <div class="card shadow-sm p-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0">{{ ej.ejercicio.nombre }}</h6>
+            <span class="badge bg-secondary">{{ ej.ejercicio.grupo_muscular }}</span>
+        </div>
+        <p class="text-muted small mb-3">
+            Objetivo: {{ ej.series }} series × {{ ej.repeticiones }} reps · Descanso {{ ej.descanso_segundos }}s
+        </p>
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Series hechas</label>
+                <input type="number" name="series_{{ ej.id }}"
+                       class="form-control" value="{{ ej.series }}" min="0">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Reps hechas</label>
+                <input type="number" name="reps_{{ ej.id }}"
+                       class="form-control" value="{{ ej.repeticiones }}" min="0">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Peso (kg)</label>
+                <input type="number" name="peso_{{ ej.id }}"
+                       class="form-control" step="0.5" min="0" placeholder="0">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Comentario</label>
+                <input type="text" name="comentario_{{ ej.id }}"
+                       class="form-control" placeholder="Opcional...">
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-success btn-lg w-100 mt-2">
+        💾 Guardar entrenamiento
+    </button>
+</form>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+<h2 class="mb-4">📋 Mi Rutina</h2>
+
+{% if rutina %}
+    <div class="card shadow-sm p-4 mb-4">
+        <h4>{{ rutina.nombre }}</h4>
+        {% if rutina.descripcion %}
+            <p class="text-muted">{{ rutina.descripcion }}</p>
+        {% endif %}
+        <p class="text-muted small">📅 Desde {{ rutina.fecha_inicio }}</p>
+        <a href="{% url 'registrar_sesion' rutina.id %}" class="btn btn-success">
+            ➕ Registrar entrenamiento de hoy
+        </a>
+    </div>
+
+    <h5 class="mb-3">Ejercicios de la rutina</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ejercicio</th>
+                    <th>Grupo</th>
+                    <th>Series</th>
+                    <th>Reps</th>
+                    <th>Descanso</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ej in ejercicios %}
+                <tr>
+                    <td><strong>{{ ej.ejercicio.nombre }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ ej.ejercicio.grupo_muscular }}</span></td>
+                    <td>{{ ej.series }}</td>
+                    <td>{{ ej.repeticiones }}</td>
+                    <td>{{ ej.descanso_segundos }}s</td>
+                    <td class="text-muted small">{{ ej.notas }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+{% else %}
+    <div class="text-center py-5 text-muted">
+        <h4>No tienes una rutina asignada aún</h4>
+        <p>Tu entrenador te asignará una rutina pronto.</p>
+    </div>
+{% endif %}
+{% endblock %}

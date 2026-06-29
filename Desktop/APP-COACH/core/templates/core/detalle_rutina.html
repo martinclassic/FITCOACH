@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+<div class="mb-4">
+    <a href="{% url 'lista_rutinas' %}" class="text-muted small">← Volver a rutinas</a>
+    <h2 class="mt-2">{{ rutina.nombre }}</h2>
+    <p class="text-muted">
+        👤 {{ rutina.alumno.username }} &nbsp;·&nbsp;
+        📅 Desde {{ rutina.fecha_inicio }}
+    </p>
+    {% if rutina.descripcion %}
+        <p>{{ rutina.descripcion }}</p>
+    {% endif %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5>Ejercicios</h5>
+    <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalEjercicio">
+        + Agregar Ejercicio
+    </button>
+</div>
+
+{% if ejercicios %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Ejercicio</th>
+                <th>Grupo</th>
+                <th>Series</th>
+                <th>Reps</th>
+                <th>Descanso</th>
+                <th>Notas</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ej in ejercicios %}
+            <tr>
+                <td><strong>{{ ej.ejercicio.nombre }}</strong></td>
+                <td><span class="badge bg-secondary">{{ ej.ejercicio.grupo_muscular }}</span></td>
+                <td>{{ ej.series }}</td>
+                <td>{{ ej.repeticiones }}</td>
+                <td>{{ ej.descanso_segundos }}s</td>
+                <td class="text-muted small">{{ ej.notas }}</td>
+                <td>
+                    <a href="{% url 'eliminar_ejercicio_rutina' ej.id %}"
+                       class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('¿Eliminar este ejercicio?')">✕</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <div class="text-center py-4 text-muted">
+        <p>Esta rutina no tiene ejercicios aún. Agrega el primero.</p>
+    </div>
+{% endif %}
+
+<!-- Modal agregar ejercicio -->
+<div class="modal fade" id="modalEjercicio" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Agregar Ejercicio</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Agregar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

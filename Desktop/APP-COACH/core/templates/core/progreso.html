@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+<h2 class="mb-4">📈 Mi Progreso</h2>
+
+{% if ejercicios %}
+
+<div class="mb-4">
+    <label class="form-label fw-semibold">Selecciona un ejercicio:</label>
+    <select class="form-select w-auto" id="selectorEjercicio" onchange="mostrarGrafico()">
+        {% for nombre in ejercicios %}
+            <option value="{{ nombre }}">{{ nombre }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div class="card shadow-sm p-4">
+    <canvas id="graficoProgreso" height="100"></canvas>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const datos = {{ datos_json|safe }};
+    let grafico = null;
+
+    function mostrarGrafico() {
+        const ejercicio = document.getElementById('selectorEjercicio').value;
+        const fechas = datos[ejercicio].fechas;
+        const pesos = datos[ejercicio].pesos;
+
+        const ctx = document.getElementById('graficoProgreso').getContext('2d');
+
+        if (grafico) {
+            grafico.destroy();
+        }
+
+        grafico = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: fechas,
+                datasets: [{
+                    label: `Peso levantado (kg) — ${ejercicio}`,
+                    data: pesos,
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#198754',
+                    pointRadius: 5,
+                    tension: 0.3,
+                    fill: true,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.parsed.y} kg`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: { display: true, text: 'Peso (kg)' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Fecha' }
+                    }
+                }
+            }
+        });
+    }
+
+    // Mostrar el primero al cargar
+    mostrarGrafico();
+</script>
+
+{% else %}
+<div class="text-center py-5 text-muted">
+    <h4>Aún no hay datos de progreso</h4>
+    <p>Registra al menos un entrenamiento para ver tu progreso aquí.</p>
+</div>
+{% endif %}
+
+{% endblock %}
