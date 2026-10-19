@@ -1,52 +1,242 @@
 {% extends 'core/base.html' %}
 
 {% block contenido %}
-<h2 class="mb-4">📋 Mi Rutina</h2>
+
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --primary-hover: #7c3aed;
+        --primary-light: #f5f3ff;
+        --dark-bg: #111827;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    /* Tarjeta Principal de la Rutina */
+    .routine-banner-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .routine-banner-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 8px;
+    }
+
+    .routine-banner-desc {
+        color: #475569;
+        font-size: 15px;
+        margin-bottom: 12px;
+        line-height: 1.5;
+    }
+
+    .routine-date-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: #f1f5f9;
+        color: var(--text-muted);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Botón Violeta */
+    .btn-purple {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 12px 24px;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-purple:hover {
+        background-color: var(--primary-hover);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Contenedor de la Tabla */
+    .table-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .table-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table-card-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin: 0;
+    }
+
+    .routine-table {
+        margin: 0;
+    }
+
+    .routine-table th {
+        background: #f8fafc;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .routine-table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        color: var(--text-main);
+        font-size: 14px;
+    }
+
+    .muscle-badge {
+        background-color: var(--primary-light);
+        color: var(--primary-hover);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 60px 20px;
+        text-align: center;
+        color: var(--text-muted);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<!-- ENCABEZADO -->
+<div class="page-header">
+    <h1 class="page-title">📋 Mi Rutina</h1>
+    <p class="page-subtitle">Consulta los ejercicios asignados y registra tus entrenamientos.</p>
+</div>
 
 {% if rutina %}
-    <div class="card shadow-sm p-4 mb-4">
-        <h4>{{ rutina.nombre }}</h4>
-        {% if rutina.descripcion %}
-            <p class="text-muted">{{ rutina.descripcion }}</p>
-        {% endif %}
-        <p class="text-muted small">📅 Desde {{ rutina.fecha_inicio }}</p>
-        <a href="{% url 'registrar_sesion' rutina.id %}" class="btn btn-success">
-            ➕ Registrar entrenamiento de hoy
-        </a>
+    <!-- BANNER DE LA RUTINA ASIGNADA -->
+    <div class="routine-banner-card">
+        <div>
+            <h2 class="routine-banner-title">{{ rutina.nombre }}</h2>
+            {% if rutina.descripcion %}
+                <p class="routine-banner-desc">{{ rutina.descripcion }}</p>
+            {% endif %}
+            <span class="routine-date-badge">
+                <i class="bi bi-calendar3"></i> Asignada desde {{ rutina.fecha_inicio }}
+            </span>
+        </div>
+        
+        <div>
+            <a href="{% url 'registrar_sesion' rutina.id %}" class="btn-purple">
+                <i class="bi bi-plus-circle-fill"></i> Registrar entrenamiento de hoy
+            </a>
+        </div>
     </div>
 
-    <h5 class="mb-3">Ejercicios de la rutina</h5>
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th>Ejercicio</th>
-                    <th>Grupo</th>
-                    <th>Series</th>
-                    <th>Reps</th>
-                    <th>Descanso</th>
-                    <th>Notas</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for ej in ejercicios %}
-                <tr>
-                    <td><strong>{{ ej.ejercicio.nombre }}</strong></td>
-                    <td><span class="badge bg-secondary">{{ ej.ejercicio.grupo_muscular }}</span></td>
-                    <td>{{ ej.series }}</td>
-                    <td>{{ ej.repeticiones }}</td>
-                    <td>{{ ej.descanso_segundos }}s</td>
-                    <td class="text-muted small">{{ ej.notas }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <!-- TABLA DE EJERCICIOS -->
+    <div class="table-card">
+        <div class="table-card-header">
+            <h5 class="table-card-title">Ejercicios a realizar</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table routine-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Ejercicio</th>
+                        <th>Grupo</th>
+                        <th>Series</th>
+                        <th>Reps</th>
+                        <th>Descanso</th>
+                        <th>Notas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ej in ejercicios %}
+                    <tr>
+                        <td><strong>{{ ej.ejercicio.nombre }}</strong></td>
+                        <td>
+                            <span class="muscle-badge">{{ ej.ejercicio.grupo_muscular }}</span>
+                        </td>
+                        <td><strong>{{ ej.series }}</strong></td>
+                        <td><strong>{{ ej.repeticiones }}</strong></td>
+                        <td>{{ ej.descanso_segundos }}s</td>
+                        <td class="text-muted small">
+                            {% if ej.notas %}
+                                {{ ej.notas }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 
 {% else %}
-    <div class="text-center py-5 text-muted">
-        <h4>No tienes una rutina asignada aún</h4>
-        <p>Tu entrenador te asignará una rutina pronto.</p>
+    <!-- ESTADO SIN RUTINA -->
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h4 class="fw-bold text-dark mb-2">No tienes una rutina asignada aún</h4>
+        <p class="mb-0">Tu entrenador creará y te asignará un plan de entrenamiento próximamente.</p>
     </div>
 {% endif %}
+
 {% endblock %}

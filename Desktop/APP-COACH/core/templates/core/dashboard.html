@@ -1,53 +1,516 @@
+
 {% extends 'core/base.html' %}
 
 {% block contenido %}
-<div class="py-4">
-    <h2>Hola, {{ request.user.username }} 👋</h2>
-    <p class="text-muted">Rol: <strong>{{ perfil.rol }}</strong></p>
-    <hr>
+
+<style>
+    .dashboard {
+        padding: 20px 0 40px;
+        color: #252238;
+    }
+
+    /* Bienvenida */
+    .welcome-section {
+        position: relative;
+        overflow: hidden;
+        padding: 30px;
+        margin-bottom: 30px;
+        border-radius: 20px;
+        background: linear-gradient(120deg, #ffffff 55%, #f1ebff 100%);
+        border: 1px solid #e9e3f8;
+        box-shadow: 0 5px 20px rgba(36, 24, 60, 0.04);
+    }
+
+    .welcome-section::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        right: -45px;
+        top: -65px;
+        border-radius: 50%;
+        background: rgba(139, 92, 246, 0.09);
+        pointer-events: none;
+    }
+
+    .welcome-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 12px;
+        color: #7950d8;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+    }
+
+    .welcome-section h2 {
+        position: relative;
+        z-index: 1;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 800;
+        letter-spacing: -0.8px;
+        margin-bottom: 10px;
+        color: #252238;
+        overflow-wrap: anywhere;
+    }
+
+    .welcome-section p {
+        color: #777387;
+        font-size: 0.96rem;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 18px;
+        padding: 7px 13px;
+        border-radius: 30px;
+        background: #eee7ff;
+        color: #7042ce;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .role-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #8b5cf6;
+    }
+
+    /* Títulos */
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #29253c;
+        margin: 0 0 5px;
+    }
+
+    .section-subtitle {
+        color: #8a879a;
+        font-size: 0.87rem;
+        margin: 0;
+    }
+
+    /* Tarjetas */
+    .dashboard-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 25px;
+        background: #ffffff;
+        border: 1px solid #ebe9f2;
+        border-radius: 18px;
+        box-shadow: 0 5px 18px rgba(38, 29, 66, 0.035);
+        transition: transform 0.2s ease, box-shadow 0.2s ease,
+                    border-color 0.2s ease;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-4px);
+        border-color: #d9c9ff;
+        box-shadow: 0 12px 28px rgba(85, 55, 145, 0.09);
+    }
+
+    .card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        flex-shrink: 0;
+        border-radius: 15px;
+        background: #f0eaff;
+        color: #8050df;
+        font-size: 1.55rem;
+    }
+
+    .card-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 31px;
+        height: 31px;
+        border-radius: 10px;
+        background: #f7f5fb;
+        color: #a19aaf;
+        font-size: 0.78rem;
+        font-weight: 800;
+    }
+
+    .dashboard-card h5 {
+        color: #29253c;
+        font-size: 1.08rem;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .dashboard-card p {
+        color: #858195;
+        font-size: 0.9rem;
+        line-height: 1.7;
+        margin-bottom: 24px;
+        flex-grow: 1;
+    }
+
+    /* Botones */
+    .dashboard-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 11px;
+        border: 1px solid #8b5cf6;
+        background: #8b5cf6;
+        color: #ffffff;
+        text-decoration: none;
+        text-align: center;
+        font-size: 0.88rem;
+        font-weight: 700;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .dashboard-btn:hover {
+        background: #7441df;
+        border-color: #7441df;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .dashboard-btn:focus-visible,
+    .quick-btn:focus-visible {
+        outline: 3px solid #c4b5fd;
+        outline-offset: 3px;
+    }
+
+    /* Acciones rápidas */
+    .quick-section {
+        margin-top: 30px;
+    }
+
+    .quick-card {
+        position: relative;
+        overflow: hidden;
+        padding: 27px;
+        border-radius: 18px;
+        background: linear-gradient(120deg, #272139, #3a285b);
+        color: #ffffff;
+        box-shadow: 0 9px 25px rgba(45, 31, 74, 0.12);
+    }
+
+    .quick-card::after {
+        content: "";
+        position: absolute;
+        width: 170px;
+        height: 170px;
+        right: -45px;
+        bottom: -100px;
+        border: 25px solid rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .quick-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 9px;
+    }
+
+    .quick-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        border-radius: 13px;
+        background: rgba(167, 139, 250, 0.2);
+        font-size: 1.3rem;
+    }
+
+    .quick-card h4 {
+        font-size: 1.05rem;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .quick-card p {
+        color: #d0c9e1;
+        margin: 0 0 20px;
+        font-size: 0.89rem;
+        line-height: 1.7;
+    }
+
+    .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .quick-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 0.86rem;
+        font-weight: 700;
+        transition: background 0.2s ease;
+    }
+
+    .quick-btn:hover {
+        background: #8b5cf6;
+        border-color: #8b5cf6;
+        color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard {
+            padding: 12px 0 28px;
+        }
+
+        .welcome-section {
+            padding: 23px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-card {
+            padding: 21px;
+        }
+
+        .quick-card {
+            padding: 22px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dashboard-card,
+        .dashboard-btn,
+        .quick-btn {
+            transition: none;
+        }
+
+        .dashboard-card:hover,
+        .dashboard-btn:hover {
+            transform: none;
+        }
+    }
+</style>
+
+<div class="container dashboard">
+
+    <!-- Bienvenida -->
+    <section class="welcome-section">
+        <div class="welcome-label">
+            <span>✦</span>
+            <span>Tu espacio FitCoach</span>
+        </div>
+
+        <h2>¡Hola, {{ request.user.username }}! 👋</h2>
+
+        <p>
+            Bienvenido a tu panel de control.
+            {% if perfil.rol == 'entrenador' %}
+                Organiza tus alumnos y gestiona sus entrenamientos desde aquí.
+            {% else %}
+                Consulta tus rutinas, revisa tu historial y sigue tu progreso.
+            {% endif %}
+        </p>
+
+        <span class="role-badge">
+            <span class="role-dot"></span>
+            {{ perfil.rol }}
+        </span>
+    </section>
 
     {% if perfil.rol == 'entrenador' %}
-        <div class="row">
-            <div class="col-md-4">
-                <div class="card p-4 shadow-sm text-center">
-                    <h5>👥 Mis Alumnos</h5>
-                    <p class="text-muted">Gestiona tus alumnos</p>
-                    <a href="{% url 'lista_alumnos' %}" class="btn btn-outline-dark btn-sm">Ver alumnos</a>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card p-4 shadow-sm text-center">
-                    <h5>📋 Rutinas</h5>
-                    <p class="text-muted">Crea y asigna rutinas</p>
-                    <a href="{% url 'lista_rutinas' %}" class="btn btn-outline-dark btn-sm">Ver rutinas</a>
-                </div>
+
+        <!-- Panel del entrenador -->
+        <div class="section-heading">
+            <div>
+                <h3 class="section-title">Panel del entrenador</h3>
+                <p class="section-subtitle">
+                    Administra tu actividad y mantén todo organizado.
+                </p>
             </div>
         </div>
 
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <div class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">👥</div>
+                        <span class="card-number">01</span>
+                    </div>
+
+                    <h5>Mis alumnos</h5>
+
+                    <p>
+                        Gestiona tus alumnos y consulta la información
+                        individual de cada uno.
+                    </p>
+
+                    <a href="{% url 'lista_alumnos' %}" class="dashboard-btn">
+                        Ver alumnos <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">🏋️</div>
+                        <span class="card-number">02</span>
+                    </div>
+
+                    <h5>Rutinas de entrenamiento</h5>
+
+                    <p>
+                        Crea, administra y asigna planes de entrenamiento
+                        según las necesidades de tus alumnos.
+                    </p>
+
+                    <a href="{% url 'lista_rutinas' %}" class="dashboard-btn">
+                        Ver rutinas <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <section class="quick-section">
+            <div class="quick-card">
+                <div class="quick-heading">
+                    <div class="quick-icon">⚡</div>
+                    <h4>Acciones rápidas</h4>
+                </div>
+
+                <p>
+                    Accede directamente a las herramientas principales
+                    de tu panel.
+                </p>
+
+                <div class="quick-actions">
+                    <a href="{% url 'lista_alumnos' %}" class="quick-btn">
+                        👥 Gestionar alumnos
+                    </a>
+
+                    <a href="{% url 'lista_rutinas' %}" class="quick-btn">
+                        🏋️ Gestionar rutinas
+                    </a>
+                </div>
+            </div>
+        </section>
+
     {% else %}
-        <div class="row">
-            <div class="col-md-4">
-                <div class="card p-4 shadow-sm text-center">
-                    <h5>📋 Mi Rutina</h5>
-                    <p class="text-muted">Ver rutina de hoy</p>
-                    <a href="{% url 'mi_rutina' %}" class="btn btn-outline-dark btn-sm">Ver rutina</a>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card p-4 shadow-sm text-center">
-                    <h5>📝 Mi Historial</h5>
-                    <p class="text-muted">Anotar cargas de hoy</p>
-                    <a href="{% url 'historial' %}" class="btn btn-outline-dark btn-sm">Ver historial</a>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card p-4 shadow-sm text-center">
-                    <h5>📈 Mi Progreso</h5>
-                    <p class="text-muted">Ver evolución por ejercicio</p>
-                    <a href="{% url 'progreso' %}" class="btn btn-outline-dark btn-sm">Ver progreso</a>
-                </div>
+
+        <!-- Panel del alumno -->
+        <div class="section-heading">
+            <div>
+                <h3 class="section-title">Mi entrenamiento</h3>
+                <p class="section-subtitle">
+                    Todo lo que necesitas para seguir avanzando.
+                </p>
             </div>
         </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">🏋️</div>
+                        <span class="card-number">01</span>
+                    </div>
+
+                    <h5>Mi rutina</h5>
+
+                    <p>
+                        Consulta los ejercicios programados para tus
+                        entrenamientos.
+                    </p>
+
+                    <a href="{% url 'mi_rutina' %}" class="dashboard-btn">
+                        Ver rutina <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">📋</div>
+                        <span class="card-number">02</span>
+                    </div>
+
+                    <h5>Mi historial</h5>
+
+                    <p>
+                        Revisa las sesiones y las cargas que has registrado
+                        anteriormente.
+                    </p>
+
+                    <a href="{% url 'historial' %}" class="dashboard-btn">
+                        Ver historial <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <div class="card-top">
+                        <div class="card-icon">📈</div>
+                        <span class="card-number">03</span>
+                    </div>
+
+                    <h5>Mi progreso</h5>
+
+                    <p>
+                        Consulta tu evolución y revisa tu rendimiento
+                        a lo largo del tiempo.
+                    </p>
+
+                    <a href="{% url 'progreso' %}" class="dashboard-btn">
+                        Ver progreso <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
     {% endif %}
+
 </div>
+
 {% endblock %}

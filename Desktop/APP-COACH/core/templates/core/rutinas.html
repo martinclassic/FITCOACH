@@ -1,72 +1,365 @@
 {% extends 'core/base.html' %}
 
 {% block contenido %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>📋 Mis Rutinas</h2>
-    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalRutina">
-        + Nueva Rutina
+
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --primary-hover: #7c3aed;
+        --primary-light: #f5f3ff;
+        --dark-bg: #111827;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 5px;
+        letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+        color: var(--text-muted);
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .routine-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 24px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+
+    .routine-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.06);
+    }
+
+    .routine-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 18px;
+    }
+
+    .routine-name {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 15px;
+    }
+
+    .routine-info {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+    }
+
+    .routine-info i {
+        width: 22px;
+        font-size: 15px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 8px;
+        margin-bottom: 20px;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-inactive {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    /* Botón Violeta Principal */
+    .btn-purple {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 9px 18px;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-purple:hover {
+        background-color: var(--primary-hover);
+        color: white;
+    }
+
+    /* Botón Outline para Ver Rutina */
+    .btn-outline-custom {
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        border-radius: 10px;
+        font-weight: 600;
+        background: white;
+        padding: 9px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-outline-custom:hover {
+        background-color: #f8fafc;
+        border-color: #cbd5e1;
+        color: var(--primary-hover);
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 60px 20px;
+        text-align: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+    }
+
+    /* Modales estilizados */
+    .modal-content {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-header {
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-footer {
+        border-top: 1px solid var(--border-color);
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 10px;
+        border-color: #cbd5e1;
+        padding: 10px 14px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+</style>
+
+
+<!-- ENCABEZADO -->
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+        <h1 class="page-title">Mis Rutinas</h1>
+        <p class="page-subtitle">
+            Crea y administra las rutinas de tus alumnos.
+        </p>
+    </div>
+
+    <button
+        class="btn btn-purple shadow-sm"
+        data-bs-toggle="modal"
+        data-bs-target="#modalRutina">
+        <i class="bi bi-plus-lg me-1"></i>
+        Nueva Rutina
     </button>
 </div>
 
+
+<!-- LISTADO DE RUTINAS -->
 {% if rutinas %}
-    <div class="row">
-        {% for rutina in rutinas %}
-        <div class="col-md-4 mb-3">
-            <div class="card shadow-sm p-3">
-                <h5>{{ rutina.nombre }}</h5>
-                <p class="text-muted small mb-1">
-                    👤 {{ rutina.alumno.username }}
-                </p>
-                <p class="text-muted small mb-2">
-                    📅 Desde {{ rutina.fecha_inicio }}
-                </p>
+
+<div class="row g-4">
+
+    {% for rutina in rutinas %}
+
+    <div class="col-xl-4 col-lg-6">
+
+        <div class="routine-card">
+            <div>
+                <div class="routine-icon">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+
+                <div class="routine-name">
+                    {{ rutina.nombre }}
+                </div>
+
+                <div class="routine-info">
+                    <i class="bi bi-person"></i>
+                    {{ rutina.alumno.username }}
+                </div>
+
+                <div class="routine-info">
+                    <i class="bi bi-calendar3"></i>
+                    Desde {{ rutina.fecha_inicio }}
+                </div>
+
                 {% if rutina.activa %}
-                    <span class="badge bg-success mb-2">Activa</span>
+                    <span class="status-badge status-active">
+                        <i class="bi bi-check-circle-fill me-1" style="font-size: 10px;"></i>
+                        Activa
+                    </span>
                 {% else %}
-                    <span class="badge bg-secondary mb-2">Inactiva</span>
+                    <span class="status-badge status-inactive">
+                        <i class="bi bi-pause-circle-fill me-1" style="font-size: 10px;"></i>
+                        Inactiva
+                    </span>
                 {% endif %}
-                <a href="{% url 'detalle_rutina' rutina.id %}"
-                   class="btn btn-outline-dark btn-sm">
-                    Ver ejercicios →
+            </div>
+
+            <div>
+                <a
+                    href="{% url 'detalle_rutina' rutina.id %}"
+                    class="btn-outline-custom w-100">
+                    Ver rutina
+                    <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
+
         </div>
-        {% endfor %}
+
     </div>
+
+    {% endfor %}
+
+</div>
+
 {% else %}
-    <div class="text-center py-5 text-muted">
-        <h4>Aún no tienes rutinas</h4>
-        <p>Crea tu primera rutina con el botón de arriba.</p>
+
+<!-- SIN RUTINAS -->
+<div class="empty-state">
+    <div class="empty-icon">
+        📋
     </div>
+
+    <h4 class="fw-bold text-dark mb-2">
+        Aún no tienes rutinas
+    </h4>
+
+    <p class="text-muted mb-4">
+        Crea tu primera rutina y asígnala a uno de tus alumnos.
+    </p>
+
+    <button
+        class="btn btn-purple px-4 py-2"
+        data-bs-toggle="modal"
+        data-bs-target="#modalRutina">
+        <i class="bi bi-plus-lg me-1"></i>
+        Crear primera rutina
+    </button>
+</div>
+
 {% endif %}
 
-<!-- Modal nueva rutina -->
-<div class="modal fade" id="modalRutina" tabindex="-1">
-    <div class="modal-dialog">
+
+<!-- MODAL NUEVA RUTINA -->
+<div
+    class="modal fade"
+    id="modalRutina"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Nueva Rutina</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+
+            <div class="modal-header px-4 py-3">
+                <div>
+                    <h5 class="modal-title fw-bold text-dark">
+                        Nueva Rutina
+                    </h5>
+                    <small class="text-muted">
+                        Configura la información básica
+                    </small>
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
             </div>
+
             <form method="post">
                 {% csrf_token %}
-                <div class="modal-body">
+
+                <div class="modal-body p-4">
                     {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}
-                                <div class="text-danger small">{{ field.errors }}</div>
-                            {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-dark">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ field.errors }}
                         </div>
+                        {% endif %}
+                    </div>
                     {% endfor %}
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success">Crear Rutina</button>
+
+                <div class="modal-footer px-4 py-3">
+                    <button
+                        type="button"
+                        class="btn btn-light rounded-2"
+                        data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-purple px-4">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Crear Rutina
+                    </button>
                 </div>
             </form>
+
         </div>
+
     </div>
+
 </div>
+
 {% endblock %}

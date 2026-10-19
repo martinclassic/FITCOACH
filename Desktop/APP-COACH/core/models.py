@@ -57,7 +57,8 @@ class EjercicioDeRutina(models.Model):
     repeticiones = models.IntegerField()
     descanso_segundos = models.IntegerField(default=60)
     notas = models.TextField(blank=True)
-
+    orden = models.PositiveIntegerField(default=0)
+    
     def __str__(self):
         return f"{self.ejercicio.nombre} - {self.series}x{self.repeticiones}"
 
@@ -105,3 +106,44 @@ class ExerciseLog(models.Model):
 
     def __str__(self):
         return f"{self.ejercicio_rutina.ejercicio.nombre} - {self.peso_kg}kg"
+class DatosFisicos(models.Model):
+    alumno = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='datos_fisicos'
+    )
+    peso_kg = models.FloatField(null=True, blank=True)
+    altura_cm = models.FloatField(null=True, blank=True)
+    porcentaje_grasa = models.FloatField(null=True, blank=True)
+    observaciones = models.TextField(blank=True)
+
+    fecha_actualizacion = models.DateField(auto_now=True)
+
+    def __str__(self):
+        return f"Datos físicos de {self.alumno.username}"
+    
+class HistorialFisico(models.Model):
+    alumno = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='historial_fisico'
+    )
+
+    fecha = models.DateField()
+
+    peso_kg = models.FloatField(null=True, blank=True)
+    altura_cm = models.FloatField(null=True, blank=True)
+    porcentaje_grasa = models.FloatField(null=True, blank=True)
+
+    cintura_cm = models.FloatField(null=True, blank=True)
+    pecho_cm = models.FloatField(null=True, blank=True)
+    brazo_cm = models.FloatField(null=True, blank=True)
+    muslo_cm = models.FloatField(null=True, blank=True)
+
+    observaciones = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-fecha']
+
+    def __str__(self):
+        return f"{self.alumno.username} - {self.fecha}"

@@ -1,58 +1,552 @@
+
 {% extends 'core/base.html' %}
 
 {% block contenido %}
-<div class="mb-4">
-    <a href="{% url 'mi_rutina' %}" class="text-muted small">← Volver a mi rutina</a>
-    <h2 class="mt-2">📝 Registrar Entrenamiento</h2>
-    <p class="text-muted">{{ rutina.nombre }} · {{ rutina.fecha_inicio }}</p>
+
+<style>
+    :root {
+        --fc-primary: #8b5cf6;
+        --fc-primary-hover: #7c3aed;
+        --fc-primary-light: #f5f3ff;
+        --fc-text: #0f172a;
+        --fc-muted: #64748b;
+        --fc-border: #e2e8f0;
+    }
+
+    .session-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding-bottom: 30px;
+    }
+
+    .session-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--fc-muted);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 18px;
+        transition: color .2s ease;
+    }
+
+    .back-link:hover {
+        color: var(--fc-primary);
+    }
+
+    .session-title {
+        color: var(--fc-text);
+        font-size: clamp(25px, 4vw, 32px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-bottom: 8px;
+    }
+
+    .session-subtitle {
+        color: var(--fc-muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .session-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border-radius: 12px;
+        background: var(--fc-primary-light);
+        color: var(--fc-primary-hover);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .session-section {
+        background: #fff;
+        border: 1px solid var(--fc-border);
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .section-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: var(--fc-primary-light);
+        color: var(--fc-primary);
+        font-size: 19px;
+    }
+
+    .section-heading h5 {
+        color: var(--fc-text);
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 3px;
+    }
+
+    .section-heading p {
+        color: var(--fc-muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .session-notes,
+    .exercise-field {
+        width: 100%;
+        border: 1px solid #dbe2ea;
+        border-radius: 11px;
+        background: #fff;
+        padding: 11px 13px;
+        color: var(--fc-text);
+        font-size: 14px;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .session-notes {
+        min-height: 115px;
+        resize: vertical;
+    }
+
+    .session-notes:focus,
+    .exercise-field:focus {
+        outline: none;
+        border-color: var(--fc-primary);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, .12);
+    }
+
+    .exercise-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 30px 0 16px;
+    }
+
+    .exercise-section-heading h5 {
+        color: var(--fc-text);
+        font-size: 19px;
+        font-weight: 800;
+        margin: 0 0 4px;
+    }
+
+    .exercise-section-heading p {
+        color: var(--fc-muted);
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .exercise-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 38px;
+        height: 38px;
+        padding: 0 10px;
+        border-radius: 12px;
+        background: var(--fc-primary-light);
+        color: var(--fc-primary-hover);
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .exercise-card {
+        background: #fff;
+        border: 1px solid var(--fc-border);
+        border-radius: 17px;
+        margin-bottom: 16px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .025);
+        animation: appear .45s ease both;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .exercise-card:hover {
+        border-color: #c4b5fd;
+        box-shadow: 0 8px 22px rgba(139, 92, 246, .07);
+    }
+
+    .exercise-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 19px 22px;
+        background: #fcfbff;
+        border-bottom: 1px solid #f0edfa;
+    }
+
+    .exercise-name {
+        color: var(--fc-text);
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .exercise-muscle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--fc-primary-hover);
+        background: var(--fc-primary-light);
+        padding: 5px 9px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .exercise-target {
+        color: var(--fc-muted);
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .exercise-card-body {
+        padding: 22px;
+    }
+
+    .field-label {
+        display: block;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .field-label i {
+        color: var(--fc-primary);
+        margin-right: 4px;
+    }
+
+    .field-help {
+        display: block;
+        color: #94a3b8;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+
+    .session-actions {
+        position: sticky;
+        bottom: 12px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 16px 20px;
+        margin-top: 26px;
+        background: rgba(255, 255, 255, .96);
+        border: 1px solid var(--fc-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 30px rgba(15, 23, 42, .09);
+        backdrop-filter: blur(12px);
+    }
+
+    .save-description {
+        color: var(--fc-muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .btn-save-session {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 22px;
+        border: none;
+        border-radius: 11px;
+        background: var(--fc-primary);
+        color: white;
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+        transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .btn-save-session:hover {
+        background: var(--fc-primary-hover);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 18px rgba(124, 58, 237, .25);
+    }
+
+    .btn-save-session:active {
+        transform: translateY(0);
+    }
+
+    .empty-exercises {
+        padding: 35px 20px;
+        text-align: center;
+        background: white;
+        border: 1px dashed #cbd5e1;
+        border-radius: 16px;
+        color: var(--fc-muted);
+    }
+
+    @keyframes appear {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 767px) {
+        .session-section {
+            padding: 18px;
+        }
+
+        .exercise-card-header {
+            padding: 16px;
+            align-items: flex-start;
+        }
+
+        .exercise-card-body {
+            padding: 17px;
+        }
+
+        .session-actions {
+            align-items: stretch;
+            flex-direction: column;
+            bottom: 8px;
+        }
+
+        .btn-save-session {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .exercise-card {
+            animation: none;
+            transition: none;
+        }
+
+        .back-link,
+        .btn-save-session {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="session-page">
+
+    <!-- ENCABEZADO -->
+    <div class="session-header">
+        <div>
+            <a href="{% url 'mi_rutina' %}" class="back-link">
+                <i class="bi bi-arrow-left"></i>
+                Volver a mi rutina
+            </a>
+
+            <h1 class="session-title">Registrar entrenamiento</h1>
+
+            <p class="session-subtitle">
+                {{ rutina.nombre }} · {{ rutina.fecha_inicio }}
+            </p>
+        </div>
+
+        <div class="session-badge">
+            <i class="bi bi-activity"></i>
+            Nueva sesión
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- NOTAS GENERALES -->
+        <section class="session-section">
+            <div class="section-heading">
+                <div class="section-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <div>
+                    <h5>Notas de la sesión</h5>
+                    <p>Registra cómo te sentiste durante el entrenamiento.</p>
+                </div>
+            </div>
+
+            {{ form_sesion.notas }}
+        </section>
+
+        <!-- EJERCICIOS -->
+        <div class="exercise-section-heading">
+            <div>
+                <h5>Ejercicios de la rutina</h5>
+                <p>Introduce los resultados que conseguiste hoy.</p>
+            </div>
+
+            <span class="exercise-count">
+                {{ ejercicios|length }}
+            </span>
+        </div>
+
+        {% for ej in ejercicios %}
+        <section class="exercise-card">
+
+            <div class="exercise-card-header">
+                <div>
+                    <h6 class="exercise-name">
+                        {{ ej.ejercicio.nombre }}
+                    </h6>
+
+                    <div class="exercise-target">
+                        <i class="bi bi-bullseye me-1"></i>
+                        Objetivo: {{ ej.series }} series × {{ ej.repeticiones }} reps
+                        · Descanso {{ ej.descanso_segundos }} s
+                    </div>
+                </div>
+
+                <span class="exercise-muscle">
+                    <i class="bi bi-lightning-charge"></i>
+                    {{ ej.ejercicio.grupo_muscular }}
+                </span>
+            </div>
+
+            <div class="exercise-card-body">
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-3">
+                        <label for="series_{{ ej.id }}" class="field-label">
+                            <i class="bi bi-layers"></i>
+                            Series hechas
+                        </label>
+
+                        <input
+                            id="series_{{ ej.id }}"
+                            type="number"
+                            name="series_{{ ej.id }}"
+                            class="exercise-field"
+                            value="{{ ej.series }}"
+                            min="0"
+                            step="1"
+                        >
+                        <span class="field-help">Total de series realizadas</span>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <label for="reps_{{ ej.id }}" class="field-label">
+                            <i class="bi bi-repeat"></i>
+                            Repeticiones
+                        </label>
+
+                        <input
+                            id="reps_{{ ej.id }}"
+                            type="number"
+                            name="reps_{{ ej.id }}"
+                            class="exercise-field"
+                            value="{{ ej.repeticiones }}"
+                            min="0"
+                            step="1"
+                        >
+                        <span class="field-help">Reps realizadas por serie</span>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <label for="peso_{{ ej.id }}" class="field-label">
+                            <i class="bi bi-speedometer2"></i>
+                            Peso utilizado (kg)
+                        </label>
+
+                        <input
+                            id="peso_{{ ej.id }}"
+                            type="number"
+                            name="peso_{{ ej.id }}"
+                            class="exercise-field"
+                            step="0.5"
+                            min="0"
+                            placeholder="Ej. 40"
+                        >
+                        <span class="field-help">Carga utilizada en el ejercicio</span>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <label for="comentario_{{ ej.id }}" class="field-label">
+                            <i class="bi bi-chat-left-text"></i>
+                            Comentario
+                        </label>
+
+                        <input
+                            id="comentario_{{ ej.id }}"
+                            type="text"
+                            name="comentario_{{ ej.id }}"
+                            class="exercise-field"
+                            placeholder="Opcional..."
+                        >
+                        <span class="field-help">Dificultad, molestias u observaciones</span>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+        {% empty %}
+        <div class="empty-exercises">
+            <i class="bi bi-clipboard-x fs-2 d-block mb-2"></i>
+            <h6 class="fw-bold text-dark">Esta rutina no tiene ejercicios</h6>
+            <p class="small mb-0">
+                Añade ejercicios a tu rutina antes de registrar el entrenamiento.
+            </p>
+        </div>
+        {% endfor %}
+
+        <!-- GUARDAR -->
+        <div class="session-actions">
+            <p class="save-description">
+                <i class="bi bi-shield-check me-1"></i>
+                Revisa tus resultados antes de guardar.
+            </p>
+
+            <button type="submit" class="btn-save-session">
+                <i class="bi bi-check2-circle"></i>
+                Guardar entrenamiento
+            </button>
+        </div>
+
+    </form>
 </div>
 
-<form method="post">
-    {% csrf_token %}
+<script>
+    // Aplicar el estilo personalizado al campo de notas de Django.
+    document.addEventListener('DOMContentLoaded', function () {
+        const notas = document.querySelector(
+            'textarea[name="{{ form_sesion.notas.html_name|default:"notas" }}"]'
+        );
 
-    <div class="card shadow-sm p-4 mb-4">
-        <h5>Notas generales de la sesión</h5>
-        {{ form_sesion.notas }}
-    </div>
+        if (notas) {
+            notas.classList.add('session-notes');
+            notas.setAttribute(
+                'placeholder',
+                '¿Cómo te sentiste? Puedes anotar tu energía, rendimiento o dificultades...'
+            );
+        }
+    });
+</script>
 
-    <h5 class="mb-3">Ejercicios</h5>
-
-    {% for ej in ejercicios %}
-    <div class="card shadow-sm p-4 mb-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h6 class="mb-0">{{ ej.ejercicio.nombre }}</h6>
-            <span class="badge bg-secondary">{{ ej.ejercicio.grupo_muscular }}</span>
-        </div>
-        <p class="text-muted small mb-3">
-            Objetivo: {{ ej.series }} series × {{ ej.repeticiones }} reps · Descanso {{ ej.descanso_segundos }}s
-        </p>
-        <div class="row g-2">
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Series hechas</label>
-                <input type="number" name="series_{{ ej.id }}"
-                       class="form-control" value="{{ ej.series }}" min="0">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Reps hechas</label>
-                <input type="number" name="reps_{{ ej.id }}"
-                       class="form-control" value="{{ ej.repeticiones }}" min="0">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Peso (kg)</label>
-                <input type="number" name="peso_{{ ej.id }}"
-                       class="form-control" step="0.5" min="0" placeholder="0">
-            </div>
-            <div class="col-md-3">
-                <label class="form-label small fw-semibold">Comentario</label>
-                <input type="text" name="comentario_{{ ej.id }}"
-                       class="form-control" placeholder="Opcional...">
-            </div>
-        </div>
-    </div>
-    {% endfor %}
-
-    <button type="submit" class="btn btn-success btn-lg w-100 mt-2">
-        💾 Guardar entrenamiento
-    </button>
-</form>
 {% endblock %}

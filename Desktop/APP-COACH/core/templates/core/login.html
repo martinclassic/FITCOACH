@@ -1,27 +1,767 @@
-{% extends 'core/base.html' %}
 
-{% block contenido %}
-<div class="row justify-content-center">
-    <div class="col-md-5">
-        <div class="card shadow-sm p-4 mt-4">
-            <h3 class="mb-4 text-center">Iniciar sesión</h3>
-            <form method="post">
-                {% csrf_token %}
-                {% for field in form %}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">{{ field.label }}</label>
-                        {{ field }}
-                        {% if field.errors %}
-                            <div class="text-danger small">{{ field.errors }}</div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
-                <button type="submit" class="btn btn-dark w-100">Entrar</button>
-            </form>
-            <p class="text-center mt-3 text-muted small">
-                ¿No tienes cuenta? <a href="{% url 'registro' %}">Regístrate</a>
-            </p>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6d4aff">
+
+    <title>Iniciar sesión | FitCoach</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        /* =========================
+           ESTILOS GENERALES
+        ========================= */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #1f2937;
+            background:
+                radial-gradient(ellipse at 15% 20%, rgba(109, 74, 255, 0.08), transparent 38%),
+                radial-gradient(ellipse at 90% 85%, rgba(139, 115, 255, 0.08), transparent 35%),
+                #f8f9fc;
+        }
+
+        a {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* =========================
+           BARRA DE NAVEGACIÓN
+        ========================= */
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 18px 5%;
+            background: #ffffff;
+            border-bottom: 1px solid #eceaf3;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: #1f2937;
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #8064ff, #5b3cda);
+            color: #ffffff;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(109, 74, 255, 0.2);
+        }
+
+        .brand span:last-child {
+            color: #6d4aff;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-text {
+            color: #777e8d;
+            font-size: 0.86rem;
+        }
+
+        .btn-nav {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border: 1px solid #ded7ff;
+            border-radius: 9px;
+            background: #f8f6ff;
+            color: #6745e8;
+            font-size: 0.86rem;
+            font-weight: 650;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav:hover {
+            border-color: #6d4aff;
+            background: #f0ebff;
+            color: #5835e8;
+        }
+
+        /* =========================
+           CONTENIDO PRINCIPAL
+        ========================= */
+
+        .login-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 20px;
+        }
+
+        .login-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1fr);
+            align-items: center;
+            gap: 65px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        /* =========================
+           PANEL INFORMATIVO
+        ========================= */
+
+        .welcome-panel {
+            padding: 15px 0;
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            margin-bottom: 23px;
+            border: 1px solid #e6dfff;
+            border-radius: 30px;
+            background: #f0ebff;
+            color: #6745e8;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .welcome-badge i {
+            font-size: 0.95rem;
+        }
+
+        .welcome-title {
+            margin-bottom: 18px;
+            color: #1f2937;
+            font-size: clamp(2rem, 4vw, 3.1rem);
+            font-weight: 800;
+            line-height: 1.14;
+            letter-spacing: -1.6px;
+        }
+
+        .welcome-title span {
+            color: #6d4aff;
+        }
+
+        .welcome-description {
+            max-width: 430px;
+            color: #6b7280;
+            font-size: 0.98rem;
+            line-height: 1.85;
+        }
+
+        .benefit-list {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+            margin-top: 30px;
+            list-style: none;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4b5563;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .benefit-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #f0ebff;
+            color: #6d4aff;
+        }
+
+        /* =========================
+           TARJETA DE LOGIN
+        ========================= */
+
+        .login-card {
+            width: 100%;
+            padding: 36px;
+            border: 1px solid #eae7f3;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow: 0 14px 45px rgba(31, 41, 55, 0.07);
+        }
+
+        .login-header {
+            margin-bottom: 28px;
+        }
+
+        .login-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 51px;
+            height: 51px;
+            margin-bottom: 22px;
+            border-radius: 15px;
+            background: #f0ebff;
+            color: #6d4aff;
+            font-size: 1.5rem;
+        }
+
+        .login-title {
+            margin-bottom: 9px;
+            color: #1f2937;
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .login-subtitle {
+            color: #777e8d;
+            font-size: 0.88rem;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           FORMULARIO
+        ========================= */
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            color: #374151;
+            font-size: 0.86rem;
+            font-weight: 650;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            left: 14px;
+            color: #9692a6;
+            font-size: 1.05rem;
+            pointer-events: none;
+            transform: translateY(-50%);
+        }
+
+        .form-input {
+            display: block;
+            width: 100%;
+            min-height: 47px;
+            padding: 12px 43px 12px 42px;
+            border: 1px solid #dedee8;
+            border-radius: 10px;
+            outline: none;
+            background: #ffffff;
+            color: #1f2937;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .form-input::placeholder {
+            color: #a5a5b3;
+        }
+
+        .form-input:focus {
+            border-color: #8b73ff;
+            box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.12);
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border: none;
+            background: transparent;
+            color: #858a98;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transform: translateY(-50%);
+        }
+
+        .password-toggle:hover {
+            color: #6d4aff;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #8b73ff;
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        /* =========================
+           MENSAJES DE DJANGO
+        ========================= */
+
+        .error-message {
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            background: #fef2f2;
+            color: #b91c1c;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .error-message ul {
+            padding-left: 20px;
+            margin: 5px 0 0;
+        }
+
+        .success-message {
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            background: #f0fdf4;
+            color: #166534;
+            font-size: 0.85rem;
+        }
+
+        /* =========================
+           BOTÓN DE INGRESO
+        ========================= */
+
+        .btn-submit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            min-height: 49px;
+            padding: 13px 18px;
+            margin-top: 8px;
+            border: 1px solid #6d4aff;
+            border-radius: 10px;
+            background: #6d4aff;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 13px rgba(109, 74, 255, 0.18);
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit:hover {
+            border-color: #5835e8;
+            background: #5835e8;
+            box-shadow: 0 7px 17px rgba(109, 74, 255, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:focus-visible {
+            outline: 3px solid rgba(109, 74, 255, 0.25);
+            outline-offset: 3px;
+        }
+
+        /* =========================
+           PIE DE LOGIN
+        ========================= */
+
+        .login-footer {
+            padding-top: 23px;
+            margin-top: 24px;
+            border-top: 1px solid #efedf5;
+            color: #777e8d;
+            font-size: 0.86rem;
+            text-align: center;
+        }
+
+        .login-link {
+            color: #6d4aff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .login-link:hover {
+            color: #5835e8;
+            text-decoration: underline;
+        }
+
+        /* =========================
+           PIE DE PÁGINA
+        ========================= */
+
+        .site-footer {
+            padding: 18px 20px;
+            color: #9692a6;
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 850px) {
+            .login-layout {
+                grid-template-columns: minmax(0, 1fr);
+                max-width: 460px;
+                gap: 30px;
+            }
+
+            .welcome-panel {
+                padding: 0;
+                text-align: center;
+            }
+
+            .welcome-badge {
+                margin-bottom: 15px;
+            }
+
+            .welcome-title {
+                font-size: 2.15rem;
+                letter-spacing: -1px;
+            }
+
+            .welcome-description {
+                margin: 0 auto;
+                font-size: 0.9rem;
+            }
+
+            .benefit-list {
+                display: none;
+            }
+
+            .login-card {
+                padding: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 14px 18px;
+            }
+
+            .brand {
+                font-size: 1.12rem;
+            }
+
+            .nav-text {
+                display: none;
+            }
+
+            .btn-nav {
+                padding: 9px 12px;
+                font-size: 0.82rem;
+            }
+
+            .login-wrapper {
+                padding: 32px 15px;
+            }
+
+            .login-layout {
+                gap: 23px;
+            }
+
+            .welcome-title {
+                font-size: 1.85rem;
+            }
+
+            .login-card {
+                padding: 24px 20px;
+                border-radius: 16px;
+            }
+
+            .login-title {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVEGACIÓN -->
+
+    <header class="navbar">
+
+        <a href="/" class="brand">
+            <span class="brand-icon">
+                <i class="bi bi-lightning-charge-fill"></i>
+            </span>
+
+            Fit<span>Coach</span>
+        </a>
+
+        <div class="nav-actions">
+            <span class="nav-text">¿Nuevo en FitCoach?</span>
+
+            <a href="{% url 'registro' %}" class="btn-nav">
+                Crear cuenta
+                <i class="bi bi-arrow-up-right"></i>
+            </a>
         </div>
-    </div>
-</div>
-{% endblock %}
+
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main class="login-wrapper">
+
+        <div class="login-layout">
+
+            <!-- PANEL INFORMATIVO -->
+
+            <section class="welcome-panel">
+
+                <div class="welcome-badge">
+                    <i class="bi bi-stars"></i>
+                    TU ENTRENAMIENTO, A OTRO NIVEL
+                </div>
+
+                <h1 class="welcome-title">
+                    Tu progreso empieza <span>aquí.</span>
+                </h1>
+
+                <p class="welcome-description">
+                    Accede a FitCoach para consultar tus rutinas,
+                    organizar tus entrenamientos y seguir avanzando
+                    hacia tus objetivos.
+                </p>
+
+                <ul class="benefit-list">
+
+                    <li class="benefit-item">
+                        <span class="benefit-icon">
+                            <i class="bi bi-calendar2-check"></i>
+                        </span>
+                        Gestiona y consulta tus rutinas.
+                    </li>
+
+                    <li class="benefit-item">
+                        <span class="benefit-icon">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </span>
+                        Sigue tu progreso físico.
+                    </li>
+
+                    <li class="benefit-item">
+                        <span class="benefit-icon">
+                            <i class="bi bi-person-check"></i>
+                        </span>
+                        Mantén tu entrenamiento organizado.
+                    </li>
+
+                </ul>
+
+            </section>
+
+            <!-- TARJETA DE INICIO DE SESIÓN -->
+
+            <section class="login-card">
+
+                <div class="login-header">
+
+                    <div class="login-icon">
+                        <i class="bi bi-person-lock"></i>
+                    </div>
+
+                    <h2 class="login-title">
+                        Bienvenido de nuevo
+                    </h2>
+
+                    <p class="login-subtitle">
+                        Ingresa tus credenciales para acceder a tu cuenta.
+                    </p>
+
+                </div>
+
+                <!-- MENSAJES DE DJANGO -->
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="{% if message.tags == 'error' %}error-message{% else %}success-message{% endif %}"
+                             role="status">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.errors %}
+                    <div class="error-message" role="alert">
+                        No se pudo iniciar sesión. Revisa tu nombre de usuario
+                        y contraseña e inténtalo nuevamente.
+                    </div>
+                {% endif %}
+
+                {% if error %}
+                    <div class="error-message" role="alert">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form action="{% url 'login' %}" method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="form-group">
+
+                        <label for="username">
+                            Nombre de usuario
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <i class="bi bi-person input-icon"></i>
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                class="form-input"
+                                placeholder="Ej. juan_perez"
+                                autocomplete="username"
+                                required
+                                autofocus
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Contraseña
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <i class="bi bi-lock input-icon"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="form-input"
+                                placeholder="Ingresa tu contraseña"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-label="Mostrar contraseña"
+                                aria-pressed="false">
+
+                                <i class="bi bi-eye" id="passwordIcon"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        Iniciar sesión
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <div class="login-footer">
+                    ¿No tienes una cuenta?
+                    <a href="{% url 'registro' %}" class="login-link">
+                        Regístrate gratis
+                    </a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="site-footer">
+        © {% now "Y" %} FitCoach. Entrena con propósito.
+    </footer>
+
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        const passwordIcon = document.getElementById('passwordIcon');
+
+        togglePassword.addEventListener('click', function () {
+            const mostrar = passwordInput.type === 'password';
+
+            passwordInput.type = mostrar ? 'text' : 'password';
+
+            passwordIcon.classList.toggle('bi-eye', !mostrar);
+            passwordIcon.classList.toggle('bi-eye-slash', mostrar);
+
+            togglePassword.setAttribute(
+                'aria-label',
+                mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña'
+            );
+
+            togglePassword.setAttribute('aria-pressed', String(mostrar));
+        });
+    </script>
+
+</body>
+</html>

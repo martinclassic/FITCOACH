@@ -1,34 +1,563 @@
-{% extends 'core/base.html' %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitCoach - Training Management</title>
+  
+  <!-- Tipografía Profesional Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Iconos Bootstrap -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-{% block contenido %}
+  <style>
+    :root {
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --primary-light: #f5f3ff;
+      --dark-bg: #111827;
+      --dark-card: #1f2937;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bg-body: #f8fafc;
+      --border-color: #e2e8f0;
+    }
 
-<div class="text-center py-5">
-    <h1 class="display-4 fw-bold">Bienvenido a FitCoach 💪</h1>
-    <p class="lead text-muted">La plataforma para entrenadores y sus alumnos.</p>
-    <hr class="my-4">
-    <div class="row mt-5 text-center">
-        <div class="col-md-4">
-            <div class="card p-4 shadow-sm">
-                <h3>📋</h3>
-                <h5>Rutinas</h5>
-                <p class="text-muted">Crea y asigna rutinas personalizadas a cada alumno.</p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card p-4 shadow-sm">
-                <h3>📈</h3>
-                <h5>Progreso</h5>
-                <p class="text-muted">Mide la evolución de tus alumnos en el tiempo.</p>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card p-4 shadow-sm">
-                <h3>📝</h3>
-                <h5>Entrenamientos</h5>
-                <p class="text-muted">Los alumnos registran cargas y comentarios.</p>
-            </div>
-        </div>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar estilo FitCoach */
+    .navbar {
+      background-color: var(--dark-bg);
+      padding: 1rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: white;
+    }
+
+    .brand-icon {
+      background: var(--primary);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.25rem;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-size: 0.65rem;
+      color: #94a3b8;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn-nav-outline {
+      border: 1px solid #374151;
+      color: #f3f4f6;
+      padding: 0.55rem 1.25rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-nav-outline:hover {
+      background-color: #1f2937;
+      border-color: #4b5563;
+    }
+
+    .btn-nav-primary {
+      background-color: var(--primary);
+      color: white;
+      padding: 0.55rem 1.25rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color 0.2s;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+    }
+
+    .btn-nav-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Hero Principal */
+    .hero-container {
+      max-width: 1100px;
+      margin: 3rem auto 2rem auto;
+      padding: 0 1.5rem;
+      width: 100%;
+    }
+
+    .hero-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 3.5rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px -2px rgba(0,0,0,0.03);
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 220px;
+      height: 220px;
+      background: var(--primary-light);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 750px;
+      margin: 0 auto;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      margin-bottom: 1.25rem;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: 2.75rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-purple {
+      background-color: var(--primary);
+      color: white;
+      padding: 0.85rem 2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+      transition: all 0.2s;
+    }
+
+    .btn-hero-purple:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-hero-dark {
+      background-color: var(--dark-bg);
+      color: white;
+      padding: 0.85rem 2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .btn-hero-dark:hover {
+      background-color: #1f2937;
+      transform: translateY(-2px);
+    }
+
+    /* Franja de Métricas / Social Proof */
+    .stats-strip {
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 2rem 1rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .stats-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Grid de Tarjetas de Características */
+    .features-container {
+      max-width: 1100px;
+      margin: 0 auto 4rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+    }
+
+    .feature-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-icon-box {
+      width: 48px;
+      height: 48px;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .card-text {
+      font-size: 0.925rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Cómo Funciona (Pasos) */
+    .steps-section {
+      max-width: 900px;
+      margin: 0 auto 5rem auto;
+      text-align: center;
+      padding: 0 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.875rem;
+      font-weight: 800;
+      margin-bottom: 2.5rem;
+      color: var(--text-main);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem;
+    }
+
+    .step-number {
+      background: var(--primary-light);
+      color: var(--primary);
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.125rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-title {
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .step-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .footer {
+      background-color: var(--dark-bg);
+      color: #94a3b8;
+      padding: 3rem 1.5rem 2rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .footer-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 3rem;
+    }
+
+    .footer-col-title {
+      color: white;
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-link {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 0.5rem;
+      transition: color 0.2s;
+    }
+
+    .footer-link:hover {
+      color: white;
+    }
+
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      border-top: 1px solid #1f2937;
+      padding-top: 1.5rem;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <a href="/" class="brand">
+      <div class="brand-icon">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">FitCoach</span>
+        <span class="brand-tag">TRAINING MANAGEMENT</span>
+      </div>
+    </a>
+    <div class="nav-buttons">
+      <a href="/login/" class="btn-nav-outline">Entrar</a>
+      <a href="/registro/" class="btn-nav-primary">Registro</a>
     </div>
-</div>
+  </header>
 
-{% endblock %}
+  <!-- Hero Principal -->
+  <div class="hero-container">
+    <div class="hero-card">
+      <div class="hero-content">
+        <div class="badge-pill">
+          <i class="bi bi-stars"></i> TU ESPACIO FITCOACH
+        </div>
+        <h1 class="hero-title">Bienvenido a FitCoach 👋</h1>
+        <p class="hero-subtitle">
+          La plataforma todo en uno para que entrenadores gestionen rutinas, progresos y alumnos sin complicaciones.
+        </p>
+        <div class="hero-actions">
+          <a href="/registro/" class="btn-hero-purple">Empezar Gratis</a>
+          <a href="/login/" class="btn-hero-dark">Iniciar Sesión</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Franja de Métricas / Social Proof -->
+  <section class="stats-strip">
+    <div class="stats-container">
+      <div>
+        <div class="stat-number">+100</div>
+        <div class="stat-label">Maneja Alumnos</div>
+      </div>
+      <div>
+        <div class="stat-number">+1,200</div>
+        <div class="stat-label">Crea Rutinas</div>
+      </div>
+      <div>
+        <div class="stat-number">99.9%</div>
+        <div class="stat-label">Disponibilidad del Sistema</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tarjetas de Características -->
+  <section class="features-container">
+    
+    <div class="feature-card">
+      <div class="card-icon-box">
+        <i class="bi bi-journal-check"></i>
+      </div>
+      <h3 class="card-title">Rutinas Personalizadas</h3>
+      <p class="card-text">Crea, asigna y actualiza planes de entrenamiento adaptados a las necesidades de cada alumno.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="card-icon-box">
+        <i class="bi bi-graph-up-arrow"></i>
+      </div>
+      <h3 class="card-title">Seguimiento de Progreso</h3>
+      <p class="card-text">Visualiza métricas corporales, cargas levantadas y avances en gráficos interactivos en tiempo real.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="card-icon-box">
+        <i class="bi bi-clipboard-data"></i>
+      </div>
+      <h3 class="card-title">Registro de Entrenamientos</h3>
+      <p class="card-text">Los alumnos registran sus pesos, repeticiones y comentarios tras finalizar cada sesión.</p>
+    </div>
+
+  </section>
+
+  <!-- Pasos: Cómo Funciona -->
+  <section class="steps-section">
+    <h2 class="section-title">Empieza a trabajar en 3 simples pasos</h2>
+    <div class="steps-grid">
+      <div>
+        <div class="step-number">1</div>
+        <h4 class="step-title">Crea tu cuenta</h4>
+        <p class="step-desc">Regístrate gratis como entrenador en menos de un minuto.</p>
+      </div>
+      <div>
+        <div class="step-number">2</div>
+        <h4 class="step-title">Registra a tus alumnos</h4>
+        <p class="step-desc">Añade los perfiles y objetivos de las personas que entrenas.</p>
+      </div>
+      <div>
+        <div class="step-number">3</div>
+        <h4 class="step-title">Asigna y evalúa</h4>
+        <p class="step-desc">Diseña las rutinas y analiza su progreso mediante gráficos visuales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div>
+        <div class="brand" style="margin-bottom: 0.5rem;">
+          <div class="brand-icon">
+            <i class="bi bi-lightning-charge-fill"></i>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">FitCoach</span>
+            <span class="brand-tag">TRAINING MANAGEMENT</span>
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem;">Potenciando la gestión de entrenadores personales.</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h5 class="footer-col-title">Acceso</h5>
+          <a href="/login/" class="footer-link">Iniciar Sesión</a>
+          <a href="/registro/" class="footer-link">Registro</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 FitCoach. Todos los derechos reservados.
+    </div>
+  </footer>
+
+</body>
+</html>

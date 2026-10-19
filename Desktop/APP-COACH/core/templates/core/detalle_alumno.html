@@ -1,0 +1,1670 @@
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+
+
+<style>
+    
+    /* ===== FITCOACH: ESTILO DE LA FICHA DEL ALUMNO ===== */
+
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px 0 40px;
+        color: #29253c;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #7950d8;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+        color: #5930b5;
+    }
+
+    /* Tarjetas principales */
+    .page-container > .card,
+    .page-container .section-card {
+        background: #ffffff;
+        border: 1px solid #ebe8f3 !important;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(38, 29, 66, 0.045) !important;
+        overflow: hidden;
+    }
+
+    .page-container .card-body {
+        padding: 26px !important;
+    }
+
+    /* Encabezados */
+    .page-container h4,
+    .page-container h5,
+    .page-container h6 {
+        color: #29253c;
+        letter-spacing: -0.2px;
+    }
+
+    .page-container h5 {
+        font-weight: 800 !important;
+    }
+
+    /* Icono del alumno */
+    .page-container .bg-dark.text-white.rounded-circle {
+        background: #eee7ff !important;
+        color: #8050df !important;
+    }
+
+    /* Botones */
+    .page-container .btn-dark {
+        background: #8b5cf6;
+        border-color: #8b5cf6;
+        color: #ffffff;
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 10px 15px;
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .page-container .btn-dark:hover {
+        background: #7441df;
+        border-color: #7441df;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .page-container .btn-outline-dark {
+        color: #7950d8;
+        border-color: #d7c8fa;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    .page-container .btn-outline-dark:hover {
+        background: #8b5cf6;
+        border-color: #8b5cf6;
+        color: #ffffff;
+    }
+
+    /* Bloques de datos físicos */
+    .page-container .bg-light {
+        background: #f7f5fc !important;
+    }
+
+    .page-container .rounded-3.p-3 {
+        border: 1px solid #eee9f7;
+    }
+
+    .page-container .text-muted,
+    .page-container small.text-muted {
+        color: #858195 !important;
+    }
+
+    /* Tablas */
+    .page-container .table {
+        margin-bottom: 0;
+        --bs-table-bg: transparent;
+        --bs-table-color: #39354b;
+        --bs-table-border-color: #eeeaf5;
+    }
+
+    .page-container .table thead th {
+        padding: 14px 12px;
+        background: #f7f5fc;
+        color: #716b85;
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-bottom: 1px solid #e9e4f2;
+    }
+
+    .page-container .table tbody td {
+        padding: 14px 12px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    .page-container .table tbody tr:hover {
+        background: #faf8ff;
+    }
+
+    /* Encabezados de secciones */
+    .section-header {
+        background: #ffffff;
+        border-bottom-color: #eeeaf5;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .section-header h5 {
+        margin-bottom: 5px;
+    }
+
+    .routine-item,
+    .session-item {
+        border-bottom-color: #eeeaf5;
+        transition: background 0.2s ease;
+    }
+
+    .routine-item:hover,
+    .session-item:hover {
+        background: #faf8ff;
+    }
+
+    .routine-name {
+        color: #302b43;
+        font-weight: 700;
+    }
+
+    .routine-info,
+    .session-info {
+        line-height: 1.7;
+    }
+
+    /* Gráficos */
+    .page-container canvas {
+        max-width: 100%;
+    }
+
+    .progress-chart-container {
+        min-width: 0;
+    }
+
+    .page-container .border.rounded-3.p-3 {
+        border-color: #ebe6f5 !important;
+        border-radius: 14px !important;
+        background: #ffffff;
+    }
+
+    /* Ventanas modales */
+    .page-container .modal-content {
+        border: 1px solid #ebe6f5;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(30, 20, 55, 0.16);
+    }
+
+    .page-container .modal-header {
+        background: #faf8ff;
+        border-bottom-color: #eeeaf5;
+    }
+
+    .page-container .modal-footer {
+        border-top-color: #eeeaf5;
+    }
+
+    .page-container .form-control,
+    .page-container .form-select {
+        border-color: #e3deed;
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+
+    .page-container .form-control:focus,
+    .page-container .form-select:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.13);
+    }
+
+    /* Adaptación a móviles */
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 16px 12px 28px;
+        }
+
+        .page-container .card-body {
+            padding: 20px !important;
+        }
+
+        .section-header {
+            align-items: flex-start;
+        }
+
+        .section-header .exercise-select {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .progress-chart-container {
+            height: 300px;
+            padding: 18px;
+        }
+
+        .page-container .btn {
+            max-width: 100%;
+        }
+    }
+
+</style>
+
+
+<div class="page-container">
+
+    <!-- Volver -->
+    <div class="mb-4">
+        <a href="{% url 'lista_alumnos' %}" class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Volver a mis alumnos
+        </a>
+    </div>
+
+
+   <!-- INFORMACIÓN DEL ALUMNO -->
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+
+            <div
+                class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center"
+                style="width: 60px; height: 60px;">
+
+                <i class="bi bi-person-fill fs-3"></i>
+
+            </div>
+
+            <div>
+
+                <h4 class="fw-bold mb-1">
+                    {{ alumno.username }}
+                </h4>
+
+                <span class="badge bg-light text-dark border">
+                    Alumno
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <!-- CORREO -->
+
+            <div class="col-md-6">
+
+                <div class="d-flex align-items-start gap-3">
+
+                    <div class="text-muted">
+                        <i class="bi bi-envelope fs-5"></i>
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Correo electrónico
+                        </small>
+
+                        <span class="fw-semibold">
+                            {{ alumno.email|default:"No registrado" }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TELÉFONO -->
+
+            <div class="col-md-6">
+
+                <div class="d-flex align-items-start gap-3">
+
+                    <div class="text-muted">
+                        <i class="bi bi-telephone fs-5"></i>
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Teléfono
+                        </small>
+
+                        <span class="fw-semibold">
+
+                            {% if alumno.perfil.telefono %}
+                                {{ alumno.perfil.telefono }}
+                            {% else %}
+                                No registrado
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FECHA DE INICIO -->
+
+            <div class="col-md-6">
+
+                <div class="d-flex align-items-start gap-3">
+
+                    <div class="text-muted">
+                        <i class="bi bi-calendar-check fs-5"></i>
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Alumno desde
+                        </small>
+
+                        <span class="fw-semibold">
+                            {{ relacion.fecha_inicio|date:"d/m/Y" }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- USUARIO -->
+
+            <div class="col-md-6">
+
+                <div class="d-flex align-items-start gap-3">
+
+                    <div class="text-muted">
+                        <i class="bi bi-at fs-5"></i>
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Usuario
+                        </small>
+
+                        <span class="fw-semibold">
+                            @{{ alumno.username }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CREAR RUTINA -->
+
+        <div class="mt-4 pt-4 border-top">
+
+            <button
+                type="button"
+                class="btn btn-dark"
+                data-bs-toggle="modal"
+                data-bs-target="#modalNuevaRutina">
+
+                <i class="bi bi-plus-lg me-1"></i>
+                Crear rutina para este alumno
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- DATOS FÍSICOS -->
+
+<div class="card border-0 shadow-sm mt-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h5 class="fw-bold mb-1">
+                    <i class="bi bi-person-lines-fill me-2"></i>
+                    Datos físicos
+                </h5>
+
+                <small class="text-muted">
+                    Información física actual del alumno
+                </small>
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-dark"
+                data-bs-toggle="modal"
+                data-bs-target="#modalDatosFisicos">
+
+                <i class="bi bi-pencil me-1"></i>
+                Editar datos
+
+            </button>
+
+        </div>
+
+
+        <div class="row g-3">
+
+            <!-- PESO -->
+
+            <div class="col-md-4">
+
+                <div class="bg-light rounded-3 p-3">
+
+                    <small class="text-muted d-block mb-1">
+                        Peso
+                    </small>
+
+                    <h4 class="fw-bold mb-0">
+
+                        {% if datos_fisicos.peso_kg %}
+                            {{ datos_fisicos.peso_kg }} kg
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+
+            <!-- ALTURA -->
+
+            <div class="col-md-4">
+
+                <div class="bg-light rounded-3 p-3">
+
+                    <small class="text-muted d-block mb-1">
+                        Altura
+                    </small>
+
+                    <h4 class="fw-bold mb-0">
+
+                        {% if datos_fisicos.altura_cm %}
+                            {{ datos_fisicos.altura_cm }} cm
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+
+            <!-- GRASA -->
+
+            <div class="col-md-4">
+
+                <div class="bg-light rounded-3 p-3">
+
+                    <small class="text-muted d-block mb-1">
+                        % Grasa corporal
+                    </small>
+
+                    <h4 class="fw-bold mb-0">
+
+                        {% if datos_fisicos.porcentaje_grasa %}
+                            {{ datos_fisicos.porcentaje_grasa }}%
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- OBSERVACIONES -->
+
+        {% if datos_fisicos.observaciones %}
+
+            <div class="mt-4">
+
+                <small class="text-muted d-block mb-1">
+                    Observaciones
+                </small>
+
+                <div class="bg-light rounded-3 p-3">
+
+                    {{ datos_fisicos.observaciones }}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- HISTORIAL FÍSICO -->
+
+<div class="card border-0 shadow-sm mt-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+
+                <h5 class="fw-bold mb-1">
+
+                    <i class="bi bi-graph-up-arrow me-2"></i>
+
+                    Progreso físico
+
+                </h5>
+
+                <small class="text-muted">
+                    Historial de mediciones del alumno
+                </small>
+
+            </div>
+
+
+            <button
+                type="button"
+                class="btn btn-dark"
+                data-bs-toggle="modal"
+                data-bs-target="#modalHistorialFisico">
+
+                <i class="bi bi-plus-lg me-1"></i>
+
+                Registrar medición
+
+            </button>
+
+        </div>
+
+
+        {% if historial_fisico %}
+
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Fecha</th>
+
+                            <th>Peso</th>
+
+                            <th>% Grasa</th>
+
+                            <th>Cintura</th>
+
+                            <th>Pecho</th>
+
+                            <th>Brazo</th>
+
+                            <th>Muslo</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for registro in historial_fisico %}
+
+                            <tr>
+
+                                <td>
+                                    {{ registro.fecha|date:"d/m/Y" }}
+                                </td>
+
+                                <td>
+                                    {% if registro.peso_kg %}
+                                        {{ registro.peso_kg }} kg
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if registro.porcentaje_grasa %}
+                                        {{ registro.porcentaje_grasa }}%
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if registro.cintura_cm %}
+                                        {{ registro.cintura_cm }} cm
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if registro.pecho_cm %}
+                                        {{ registro.pecho_cm }} cm
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if registro.brazo_cm %}
+                                        {{ registro.brazo_cm }} cm
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if registro.muslo_cm %}
+                                        {{ registro.muslo_cm }} cm
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="text-center py-4">
+
+                <i class="bi bi-clipboard2-data fs-1 text-muted"></i>
+
+                <p class="text-muted mt-3 mb-0">
+                    Todavía no hay mediciones registradas.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- GRÁFICOS DE PROGRESO -->
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body p-4">
+
+        <div class="mb-4">
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-bar-chart-line me-2"></i>
+                Evolución física
+            </h5>
+
+            <small class="text-muted">
+                Visualización del progreso del alumno a través del tiempo
+            </small>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- PESO -->
+            <div class="col-lg-6">
+                <div class="border rounded-3 p-3">
+
+                    <h6 class="fw-bold">
+                        Peso corporal
+                    </h6>
+
+                    <canvas id="graficoPeso"></canvas>
+
+                </div>
+            </div>
+
+
+            <!-- GRASA -->
+            <div class="col-lg-6">
+                <div class="border rounded-3 p-3">
+
+                    <h6 class="fw-bold">
+                        Porcentaje de grasa
+                    </h6>
+
+                    <canvas id="graficoGrasa"></canvas>
+
+                </div>
+            </div>
+
+
+            <!-- MEDIDAS -->
+            <div class="col-12">
+                <div class="border rounded-3 p-3">
+
+                    <h6 class="fw-bold">
+                        Medidas corporales
+                    </h6>
+
+                    <canvas id="graficoMedidas"></canvas>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ESTADÍSTICAS -->
+
+<div class="row g-3 mt-1">
+
+    <!-- RUTINAS -->
+
+    <div class="col-md-4">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+
+                        <small class="text-muted">
+                            Rutinas asignadas
+                        </small>
+
+                        <h2 class="fw-bold mb-0 mt-2">
+                            {{ rutinas|length }}
+                        </h2>
+
+                    </div>
+
+                    <div class="fs-3 text-muted">
+                        <i class="bi bi-clipboard2-check"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SESIONES -->
+
+    <div class="col-md-4">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+
+                        <small class="text-muted">
+                            Sesiones realizadas
+                        </small>
+
+                        <h2 class="fw-bold mb-0 mt-2">
+                            {{ sesiones|length }}
+                        </h2>
+
+                    </div>
+
+                    <div class="fs-3 text-muted">
+                        <i class="bi bi-activity"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ÚLTIMA SESIÓN -->
+
+    <div class="col-md-4">
+
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between align-items-start">
+
+                    <div>
+
+                        <small class="text-muted">
+                            Último entrenamiento
+                        </small>
+
+                        <h4 class="fw-bold mb-0 mt-2">
+
+                            {% if ultimas_sesiones %}
+                                {{ ultimas_sesiones.0.fecha|date:"d/m/Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </h4>
+
+                    </div>
+
+                    <div class="fs-3 text-muted">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+    <!-- Progreso -->
+    <div class="section-card mb-4">
+
+        <div class="section-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-graph-up"></i>
+                    Progreso de cargas
+                </h5>
+
+                <small class="text-muted">
+                    Evolución del peso utilizado por ejercicio
+                </small>
+            </div>
+
+            {% if datos_progreso != '{}' %}
+
+                <select id="exerciseSelect"
+                        class="form-select form-select-sm exercise-select">
+
+                    <option value="">
+                        Selecciona un ejercicio
+                    </option>
+
+                </select>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if datos_progreso != '{}' %}
+
+            <div class="progress-chart-container">
+
+                <canvas id="progressChart"></canvas>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div style="font-size: 35px;">
+                    📈
+                </div>
+
+                <h6 class="mt-3">
+                    Aún no hay datos de progreso
+                </h6>
+
+                <p class="mb-0">
+                    Cuando el alumno registre sesiones aparecerá aquí su evolución.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Rutinas -->
+    <div class="section-card mb-4">
+
+        <div class="section-header">
+
+            <h5>
+                <i class="bi bi-clipboard2-check"></i>
+                Rutinas
+            </h5>
+
+            <a href="{% url 'lista_rutinas' %}"
+               class="btn btn-outline-dark btn-sm">
+
+                Gestionar rutinas
+
+            </a>
+
+        </div>
+
+
+        {% if rutinas %}
+
+            {% for rutina in rutinas %}
+
+                <div class="routine-item">
+
+                    <div>
+
+                        <div class="routine-name">
+                            {{ rutina.nombre }}
+                        </div>
+
+                        <div class="routine-info">
+
+                            Desde {{ rutina.fecha_inicio }}
+
+                            {% if rutina.descripcion %}
+                                · {{ rutina.descripcion }}
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div>
+
+                        {% if rutina.activa %}
+
+                            <span class="badge bg-success me-2">
+                                Activa
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary me-2">
+                                Inactiva
+                            </span>
+
+                        {% endif %}
+
+                        <a href="{% url 'detalle_rutina' rutina.id %}"
+                           class="btn btn-sm btn-outline-dark">
+
+                            Ver rutina
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div style="font-size: 35px;">
+                    📋
+                </div>
+
+                <h6 class="mt-3">
+                    Este alumno aún no tiene rutinas
+                </h6>
+
+                <p class="mb-0">
+                    Puedes crear una rutina desde la sección de rutinas.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Últimas sesiones -->
+    <div class="section-card">
+
+        <div class="section-header">
+
+            <h5>
+                <i class="bi bi-clock-history"></i>
+                Últimas sesiones
+            </h5>
+
+        </div>
+
+
+        {% if ultimas_sesiones %}
+
+            {% for sesion in ultimas_sesiones %}
+
+                <div class="session-item">
+
+                    <div class="session-date fw-semibold">
+
+                        <i class="bi bi-calendar3"></i>
+
+                        {{ sesion.fecha|date:"d/m/Y" }}
+
+                    </div>
+
+                    <div class="session-info">
+
+                        {% if sesion.rutina %}
+                            Rutina: {{ sesion.rutina.nombre }}
+                        {% endif %}
+
+                        {% if sesion.notas %}
+                            · {{ sesion.notas }}
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <div style="font-size: 35px;">
+                    🏋️
+                </div>
+
+                <h6 class="mt-3">
+                    No hay sesiones registradas
+                </h6>
+
+                <p class="mb-0">
+                    Aquí aparecerán las sesiones realizadas por este alumno.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    const datosProgreso = JSON.parse('{{ datos_progreso|escapejs }}');
+
+    const select = document.getElementById('exerciseSelect');
+    const canvas = document.getElementById('progressChart');
+
+    let progressChart = null;
+
+
+    if (select && canvas && Object.keys(datosProgreso).length > 0) {
+
+        // Agregar ejercicios al selector
+        Object.keys(datosProgreso).forEach(function(nombre) {
+
+            const option = document.createElement('option');
+
+            option.value = nombre;
+            option.textContent = nombre;
+
+            select.appendChild(option);
+
+        });
+
+
+        function mostrarGrafico(nombreEjercicio) {
+
+            if (progressChart) {
+                progressChart.destroy();
+            }
+
+            if (!nombreEjercicio) {
+                return;
+            }
+
+            const datos = datosProgreso[nombreEjercicio];
+
+            progressChart = new Chart(canvas, {
+
+                type: 'line',
+
+                data: {
+
+                    labels: datos.fechas,
+
+                    datasets: [{
+                        label: 'Peso utilizado (kg)',
+                        data: datos.pesos,
+                        tension: 0.3,
+                        fill: false,
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        legend: {
+                            display: true
+                        }
+
+                    },
+
+                    scales: {
+
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Peso (kg)'
+                            }
+
+                        },
+
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Fecha'
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+
+        select.addEventListener('change', function() {
+
+            mostrarGrafico(this.value);
+
+        });
+
+
+        // Seleccionar automáticamente el primer ejercicio
+        const primerEjercicio = Object.keys(datosProgreso)[0];
+
+        select.value = primerEjercicio;
+
+        mostrarGrafico(primerEjercicio);
+
+    }
+
+</script>
+
+<!-- MODAL NUEVA RUTINA -->
+
+<div
+    class="modal fade"
+    id="modalNuevaRutina"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header px-4 py-3">
+
+                <div>
+
+                    <h5 class="modal-title fw-bold">
+                        Nueva Rutina
+                    </h5>
+
+                    <small class="text-muted">
+                        Rutina para {{ alumno.username }}
+                    </small>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <form method="post">
+
+                {% csrf_token %}
+                    <input
+                        type="hidden"
+                        name="crear_rutina"
+                        value="1"
+                    >
+                <div class="modal-body p-4">
+
+                    {% for field in form_rutina %}
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ field.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="modal-footer px-4 py-3">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-dark px-4">
+
+                        <i class="bi bi-check-lg me-1"></i>
+                        Crear Rutina
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- MODAL DATOS FÍSICOS -->
+
+<div
+    class="modal fade"
+    id="modalDatosFisicos"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header px-4 py-3">
+
+                <div>
+
+                    <h5 class="modal-title fw-bold">
+                        Datos físicos
+                    </h5>
+
+                    <small class="text-muted">
+                        {{ alumno.username }}
+                    </small>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="guardar_datos_fisicos"
+                    value="1"
+                >
+
+
+                <div class="modal-body p-4">
+
+                    {% for field in form_fisico %}
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ field.errors }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="modal-footer px-4 py-3">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-dark px-4">
+
+                        <i class="bi bi-check-lg me-1"></i>
+                        Guardar cambios
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- MODAL REGISTRAR MEDICIÓN -->
+
+<div
+    class="modal fade"
+    id="modalHistorialFisico"
+    tabindex="-1"
+    aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header px-4 py-3">
+
+                <div>
+
+                    <h5 class="modal-title fw-bold">
+                        Registrar medición
+                    </h5>
+
+                    <small class="text-muted">
+                        {{ alumno.username }}
+                    </small>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="registrar_historial"
+                    value="1"
+                >
+
+
+                <div class="modal-body p-4">
+
+                    <div class="row">
+
+                        {% for field in form_historial %}
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label fw-semibold">
+
+                                    {{ field.label }}
+
+                                </label>
+
+                                {{ field }}
+
+                                {% if field.errors %}
+
+                                    <div class="text-danger small mt-1">
+
+                                        {{ field.errors }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="modal-footer px-4 py-3">
+
+                    <button
+                        type="button"
+                        class="btn btn-light"
+                        data-bs-dismiss="modal">
+
+                        Cancelar
+
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        class="btn btn-dark px-4">
+
+                        <i class="bi bi-check-lg me-1"></i>
+
+                        Guardar medición
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Datos de progreso físico enviados de forma segura desde Django -->
+{{ datos_grafico.fechas|json_script:"datos-fechas" }}
+{{ datos_grafico.peso|json_script:"datos-peso" }}
+{{ datos_grafico.grasa|json_script:"datos-grasa" }}
+{{ datos_grafico.cintura|json_script:"datos-cintura" }}
+{{ datos_grafico.pecho|json_script:"datos-pecho" }}
+{{ datos_grafico.brazo|json_script:"datos-brazo" }}
+{{ datos_grafico.muslo|json_script:"datos-muslo" }}
+
+<script>
+    const fechas = JSON.parse(document.getElementById('datos-fechas').textContent);
+    const peso = JSON.parse(document.getElementById('datos-peso').textContent);
+    const grasa = JSON.parse(document.getElementById('datos-grasa').textContent);
+    const cintura = JSON.parse(document.getElementById('datos-cintura').textContent);
+    const pecho = JSON.parse(document.getElementById('datos-pecho').textContent);
+    const brazo = JSON.parse(document.getElementById('datos-brazo').textContent);
+    const muslo = JSON.parse(document.getElementById('datos-muslo').textContent);
+
+    const graficoPeso = document.getElementById('graficoPeso');
+    if (graficoPeso) {
+        new Chart(graficoPeso, {
+            type: 'line',
+            data: {
+                labels: fechas,
+                datasets: [{
+                    label: 'Peso (kg)',
+                    data: peso,
+                    tension: 0.3,
+                    fill: false,
+                    borderWidth: 2,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: { display: true, text: 'Peso (kg)' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Fecha' }
+                    }
+                }
+            }
+        });
+    }
+
+    const graficoGrasa = document.getElementById('graficoGrasa');
+    if (graficoGrasa) {
+        new Chart(graficoGrasa, {
+            type: 'line',
+            data: {
+                labels: fechas,
+                datasets: [{
+                    label: '% Grasa',
+                    data: grasa,
+                    tension: 0.3,
+                    fill: false,
+                    borderWidth: 2,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: { display: true, text: '% Grasa' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Fecha' }
+                    }
+                }
+            }
+        });
+    }
+
+    const graficoMedidas = document.getElementById('graficoMedidas');
+    if (graficoMedidas) {
+        new Chart(graficoMedidas, {
+            type: 'line',
+            data: {
+                labels: fechas,
+                datasets: [
+                    { label: 'Cintura', data: cintura, tension: 0.3, borderWidth: 2 },
+                    { label: 'Pecho', data: pecho, tension: 0.3, borderWidth: 2 },
+                    { label: 'Brazo', data: brazo, tension: 0.3, borderWidth: 2 },
+                    { label: 'Muslo', data: muslo, tension: 0.3, borderWidth: 2 }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: { display: true, text: 'Centímetros' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Fecha' }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+{% endblock %}

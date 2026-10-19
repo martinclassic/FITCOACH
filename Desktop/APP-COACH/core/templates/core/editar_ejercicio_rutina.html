@@ -1,0 +1,445 @@
+
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+
+<style>
+    /* =========================
+       CONTENEDOR Y ENCABEZADO
+    ========================= */
+
+    .edit-exercise-page {
+        padding: 30px 35px;
+        color: #1f2937;
+    }
+
+    .page-header {
+        margin-bottom: 28px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #77718b;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+        color: #6d4aff;
+    }
+
+    .page-title {
+        margin: 0 0 7px;
+        color: #1f2937;
+        font-size: 1.8rem;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        margin: 0;
+        color: #777e8d;
+        font-size: 0.92rem;
+        line-height: 1.6;
+    }
+
+    /* =========================
+       TARJETA DEL FORMULARIO
+    ========================= */
+
+    .form-card {
+        width: 100%;
+        max-width: 760px;
+        padding: 30px;
+        border: 1px solid #eae7f3;
+        border-radius: 17px;
+        background: #ffffff;
+        box-shadow: 0 5px 20px rgba(31, 41, 55, 0.045);
+    }
+
+    .form-card-header {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-bottom: 25px;
+    }
+
+    .form-card-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: #f0ebff;
+        color: #6d4aff;
+        font-size: 1.3rem;
+    }
+
+    .form-card-heading {
+        margin: 0;
+        color: #1f2937;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .form-card-description {
+        margin: 4px 0 0;
+        color: #858a98;
+        font-size: 0.83rem;
+    }
+
+    /* =========================
+       INFORMACIÓN DEL EJERCICIO
+    ========================= */
+
+    .exercise-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 17px 18px;
+        margin-bottom: 26px;
+        border: 1px solid #e7e0ff;
+        border-radius: 12px;
+        background: #f8f6ff;
+    }
+
+    .exercise-info-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #ece5ff;
+        color: #6d4aff;
+        font-size: 1.1rem;
+    }
+
+    .exercise-info-title {
+        margin-bottom: 5px;
+        color: #30244f;
+        font-size: 0.98rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .exercise-info-text {
+        color: #77718b;
+        font-size: 0.84rem;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================
+       CAMPOS DEL FORMULARIO
+    ========================= */
+
+    .form-card .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #374151;
+        font-size: 0.88rem;
+        font-weight: 650;
+    }
+
+    .form-card .form-control,
+    .form-card .form-select,
+    .form-card input:not([type="checkbox"]):not([type="radio"]),
+    .form-card select,
+    .form-card textarea {
+        width: 100%;
+        max-width: 100%;
+        min-height: 44px;
+        padding: 10px 13px;
+        border: 1px solid #dedee8;
+        border-radius: 10px;
+        background-color: #ffffff;
+        color: #1f2937;
+        font-size: 0.9rem;
+        transition: border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+    }
+
+    .form-card textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .form-card .form-control:focus,
+    .form-card .form-select:focus,
+    .form-card input:focus,
+    .form-card select:focus,
+    .form-card textarea:focus {
+        border-color: #8b73ff;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.12);
+    }
+
+    .form-card .form-text {
+        margin-top: 7px;
+        color: #858a98;
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+
+    .form-card .text-danger {
+        font-size: 0.82rem;
+    }
+
+    .form-card .alert-danger {
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        font-size: 0.88rem;
+    }
+
+    /* =========================
+       BOTONES DE ACCIÓN
+    ========================= */
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 11px;
+        padding-top: 22px;
+        margin-top: 25px;
+        border-top: 1px solid #efedf5;
+    }
+
+    .form-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 43px;
+        padding: 10px 17px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .form-actions .btn-outline-secondary {
+        border: 1px solid #dedee8;
+        background: #ffffff;
+        color: #5f6472;
+    }
+
+    .form-actions .btn-outline-secondary:hover {
+        border-color: #c7c2d7;
+        background: #f7f6fa;
+        color: #34303f;
+    }
+
+    .form-actions .btn-dark {
+        border: 1px solid #6d4aff;
+        background: #6d4aff;
+        color: #ffffff;
+    }
+
+    .form-actions .btn-dark:hover {
+        border-color: #5835e8;
+        background: #5835e8;
+        box-shadow: 0 4px 12px rgba(109, 74, 255, 0.2);
+        transform: translateY(-1px);
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 768px) {
+        .edit-exercise-page {
+            padding: 24px 18px;
+        }
+
+        .form-card {
+            padding: 23px;
+        }
+
+        .page-title {
+            font-size: 1.55rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .edit-exercise-page {
+            padding: 20px 14px;
+        }
+
+        .form-card {
+            padding: 19px;
+            border-radius: 14px;
+        }
+
+        .form-card-header {
+            align-items: flex-start;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .form-actions .btn {
+            width: 100%;
+        }
+
+        .exercise-info {
+            padding: 14px;
+        }
+    }
+</style>
+
+<div class="edit-exercise-page">
+
+    <!-- ENCABEZADO -->
+
+    <div class="page-header">
+
+        <a href="{% url 'detalle_rutina' ejercicio_rutina.rutina.id %}"
+           class="back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Volver a la rutina
+
+        </a>
+
+        <div class="mt-3">
+
+            <h1 class="page-title">
+                Editar ejercicio
+            </h1>
+
+            <p class="page-subtitle">
+                Modifica la configuración del ejercicio dentro de esta rutina.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- FORMULARIO -->
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+
+            <div class="form-card-icon">
+                <i class="bi bi-sliders"></i>
+            </div>
+
+            <div>
+                <h2 class="form-card-heading">
+                    Configuración del ejercicio
+                </h2>
+
+                <p class="form-card-description">
+                    Actualiza los datos y guarda los cambios.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- INFORMACIÓN DEL EJERCICIO -->
+
+        <div class="exercise-info">
+
+            <div class="exercise-info-icon">
+                <i class="bi bi-activity"></i>
+            </div>
+
+            <div>
+
+                <div class="exercise-info-title">
+                    {{ ejercicio_rutina.ejercicio.nombre }}
+                </div>
+
+                <div class="exercise-info-text">
+                    <i class="bi bi-journal-text me-1"></i>
+                    Rutina: {{ ejercicio_rutina.rutina.nombre }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FORMULARIO DJANGO -->
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="mb-4">
+
+                    <label for="{{ field.id_for_label }}"
+                           class="form-label">
+
+                        {{ field.label }}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="form-text">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger mb-3">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+            {% endif %}
+
+            <!-- ACCIONES -->
+
+            <div class="form-actions">
+
+                <a href="{% url 'detalle_rutina' ejercicio_rutina.rutina.id %}"
+                   class="btn btn-outline-secondary">
+
+                    <i class="bi bi-x-lg"></i>
+                    Cancelar
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-dark">
+
+                    <i class="bi bi-check-lg"></i>
+                    Guardar cambios
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

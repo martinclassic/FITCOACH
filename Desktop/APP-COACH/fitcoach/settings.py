@@ -8,11 +8,16 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'clave-local-solo-desarrollo')
 
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['172.20.10.3', 'localhost', '127.0.0.1', '*']
 
 CSRF_TRUSTED_ORIGINS = [
     "https://fitcoach-production-21df.up.railway.app",
+    'https://*.ngrok-free.app',
+    'https://*.ngrok.io',
 ]
+
+USE_X_FORWARDED_HOST = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 INSTALLED_APPS = [
     'django.contrib.admin',

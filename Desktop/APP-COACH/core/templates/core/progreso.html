@@ -1,89 +1,309 @@
 {% extends 'core/base.html' %}
 
 {% block contenido %}
-<h2 class="mb-4">📈 Mi Progreso</h2>
+
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --primary-hover: #7c3aed;
+        --primary-light: #f5f3ff;
+        --dark-bg: #111827;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .chart-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .control-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .form-select-custom {
+        border-radius: 10px;
+        border-color: #cbd5e1;
+        padding: 8px 14px;
+        font-weight: 600;
+        color: var(--text-main);
+        min-width: 220px;
+    }
+
+    .form-select-custom:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 60px 20px;
+        text-align: center;
+        color: var(--text-muted);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<!-- ENCABEZADO -->
+<div class="page-header">
+    <h1 class="page-title">📈 Mi Progreso</h1>
+    <p class="page-subtitle">Visualiza la evolución de tus cargas y fuerza en el tiempo.</p>
+</div>
 
 {% if ejercicios %}
 
-<div class="mb-4">
-    <label class="form-label fw-semibold">Selecciona un ejercicio:</label>
-    <select class="form-select w-auto" id="selectorEjercicio" onchange="mostrarGrafico()">
+<!-- FILTRO DE EJERCICIO -->
+<div class="control-card">
+    <label for="selectorEjercicio" class="fw-bold text-dark m-0">
+        <i class="bi bi-funnel me-1 text-muted"></i> Selecciona un ejercicio:
+    </label>
+    <select class="form-select form-select-custom w-auto" id="selectorEjercicio" onchange="mostrarGrafico()">
         {% for nombre in ejercicios %}
             <option value="{{ nombre }}">{{ nombre }}</option>
         {% endfor %}
     </select>
 </div>
 
-<div class="card shadow-sm p-4">
+<!-- CONTENEDOR DEL GRÁFICO -->
+<div class="chart-card">
     <canvas id="graficoProgreso" height="100"></canvas>
 </div>
 
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+
 <script>
     const datos = {{ datos_json|safe }};
     let grafico = null;
 
     function mostrarGrafico() {
-        const ejercicio = document.getElementById('selectorEjercicio').value;
+        const selector = document.getElementById('selectorEjercicio');
+        const ejercicio = selector.value;
+
+        // Comprobar que existan datos para el ejercicio seleccionado
+        if (!datos[ejercicio]) {
+            return;
+        }
+
         const fechas = datos[ejercicio].fechas;
         const pesos = datos[ejercicio].pesos;
 
-        const ctx = document.getElementById('graficoProgreso').getContext('2d');
+        const canvas = document.getElementById('graficoProgreso');
+        const ctx = canvas.getContext('2d');
 
+        // Degradado violeta
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(139, 92, 246, 0.35)');
+        gradient.addColorStop(1, 'rgba(139, 92, 246, 0.02)');
+
+        // Si el gráfico ya existe, actualizarlo con animación
         if (grafico) {
-            grafico.destroy();
+            grafico.data.labels = fechas;
+            grafico.data.datasets[0].data = pesos;
+            grafico.data.datasets[0].label =
+                `Peso levantado (kg) — ${ejercicio}`;
+
+            grafico.update();
+            return;
         }
 
+        // Crear el gráfico por primera vez
         grafico = new Chart(ctx, {
             type: 'line',
+
             data: {
                 labels: fechas,
                 datasets: [{
                     label: `Peso levantado (kg) — ${ejercicio}`,
                     data: pesos,
-                    borderColor: '#198754',
-                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
-                    borderWidth: 2,
-                    pointBackgroundColor: '#198754',
+
+                    borderColor: '#8b5cf6',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+
+                    pointBackgroundColor: '#8b5cf6',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
                     pointRadius: 5,
-                    tension: 0.3,
-                    fill: true,
+                    pointHoverRadius: 9,
+                    pointHoverBackgroundColor: '#7c3aed',
+                    pointHoverBorderWidth: 3,
+
+                    tension: 0.4,
+                    fill: true
                 }]
             },
+
             options: {
                 responsive: true,
-                plugins: {
-                    legend: { position: 'top' },
-                    tooltip: {
-                        callbacks: {
-                            label: ctx => `${ctx.parsed.y} kg`
+                maintainAspectRatio: true,
+
+                // Animación de entrada y transiciones
+                animation: {
+                    duration: 1800,
+                    easing: 'easeInOutQuart'
+                },
+
+                transitions: {
+                    active: {
+                        animation: {
+                            duration: 300
+                        }
+                    },
+                    resize: {
+                        animation: {
+                            duration: 500
                         }
                     }
                 },
+
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            color: '#0f172a',
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 8,
+                            padding: 20,
+                            font: {
+                                family: 'Inter',
+                                size: 13,
+                                weight: '600'
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: '#111827',
+                        titleColor: '#c4b5fd',
+                        bodyColor: '#ffffff',
+                        padding: 14,
+                        cornerRadius: 12,
+                        displayColors: false,
+
+                        animation: {
+                            duration: 200
+                        },
+
+                        callbacks: {
+                            label: function(context) {
+                                return `Carga levantada: ${context.parsed.y} kg`;
+                            }
+                        }
+                    }
+                },
+
                 scales: {
                     y: {
                         beginAtZero: false,
-                        title: { display: true, text: 'Peso (kg)' }
+                        grid: {
+                            color: 'rgba(226, 232, 240, 0.7)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#64748b',
+                            padding: 10,
+                            font: {
+                                family: 'Inter'
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Peso (kg)',
+                            color: '#64748b',
+                            font: {
+                                family: 'Inter',
+                                weight: '600'
+                            }
+                        }
                     },
+
                     x: {
-                        title: { display: true, text: 'Fecha' }
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#64748b',
+                            font: {
+                                family: 'Inter'
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Fecha de registro',
+                            color: '#64748b',
+                            font: {
+                                family: 'Inter',
+                                weight: '600'
+                            }
+                        }
                     }
                 }
             }
         });
     }
 
-    // Mostrar el primero al cargar
+    // Cargar el primer ejercicio al abrir la página
     mostrarGrafico();
 </script>
 
+
 {% else %}
-<div class="text-center py-5 text-muted">
-    <h4>Aún no hay datos de progreso</h4>
-    <p>Registra al menos un entrenamiento para ver tu progreso aquí.</p>
+
+<!-- SIN DATOS -->
+<div class="empty-state">
+    <div class="empty-icon">📊</div>
+    <h4 class="fw-bold text-dark mb-2">Aún no hay datos de progreso</h4>
+    <p class="mb-0">Registra al menos un entrenamiento finalizado para comenzar a visualizar tu avance.</p>
 </div>
+
 {% endif %}
 
 {% endblock %}

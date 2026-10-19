@@ -1,0 +1,526 @@
+
+{% extends 'core/base.html' %}
+
+{% block contenido %}
+
+<style>
+    /* =========================
+       CONTENEDOR PRINCIPAL
+    ========================= */
+
+    .edit-routine-page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 32px 25px;
+        color: #1f2937;
+    }
+
+    /* =========================
+       ENCABEZADO
+    ========================= */
+
+    .page-header {
+        margin-bottom: 28px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 18px;
+        color: #77718b;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+        color: #6d4aff;
+    }
+
+    .page-title {
+        margin: 0 0 7px;
+        color: #1f2937;
+        font-size: 1.85rem;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        margin: 0;
+        color: #777e8d;
+        font-size: 0.92rem;
+        line-height: 1.6;
+    }
+
+    /* =========================
+       TARJETA DEL FORMULARIO
+    ========================= */
+
+    .form-card {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #eae7f3;
+        border-radius: 17px;
+        box-shadow: 0 5px 20px rgba(31, 41, 55, 0.045);
+    }
+
+    .form-card-header {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 23px 27px;
+        border-bottom: 1px solid #efedf5;
+        background: #ffffff;
+    }
+
+    .form-header-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 45px;
+        height: 45px;
+        border-radius: 13px;
+        background: #f0ebff;
+        color: #6d4aff;
+        font-size: 1.25rem;
+    }
+
+    .form-card-header h5 {
+        margin: 0;
+        color: #1f2937;
+        font-size: 1.05rem;
+        font-weight: 750;
+    }
+
+    .form-card-header p {
+        margin: 4px 0 0;
+        color: #858a98;
+        font-size: 0.83rem;
+    }
+
+    .form-card-body {
+        padding: 27px;
+    }
+
+    /* =========================
+       INFORMACIÓN DEL ALUMNO
+    ========================= */
+
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 17px 18px;
+        margin-bottom: 28px;
+        border: 1px solid #e7e0ff;
+        border-radius: 12px;
+        background: #f8f6ff;
+    }
+
+    .student-info-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        background: #ece5ff;
+        color: #6d4aff;
+        font-size: 1.2rem;
+    }
+
+    .student-info small {
+        display: block;
+        margin-bottom: 4px;
+        color: #77718b;
+        font-size: 0.76rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .student-info strong {
+        display: block;
+        color: #30244f;
+        font-size: 0.95rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    /* =========================
+       CAMPOS DEL FORMULARIO
+    ========================= */
+
+    .form-card-body .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #374151;
+        font-size: 0.88rem;
+        font-weight: 650;
+    }
+
+    .form-card-body .form-control,
+    .form-card-body .form-select,
+    .form-card-body input:not([type="checkbox"]):not([type="radio"]),
+    .form-card-body select,
+    .form-card-body textarea {
+        width: 100%;
+        max-width: 100%;
+        min-height: 44px;
+        padding: 10px 13px;
+        border: 1px solid #dedee8;
+        border-radius: 10px;
+        background-color: #ffffff;
+        color: #1f2937;
+        font-size: 0.9rem;
+        transition: border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+    }
+
+    .form-card-body textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .form-card-body .form-control:focus,
+    .form-card-body .form-select:focus,
+    .form-card-body input:focus,
+    .form-card-body select:focus,
+    .form-card-body textarea:focus {
+        border-color: #8b73ff;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.12);
+    }
+
+    .form-card-body .form-text {
+        margin-top: 7px;
+        color: #858a98;
+        font-size: 0.81rem;
+        line-height: 1.5;
+    }
+
+    /* =========================
+       ESTADO DE LA RUTINA
+    ========================= */
+
+    .form-card-body .form-check {
+        padding: 15px 16px 15px 43px;
+        border: 1px solid #eae7f3;
+        border-radius: 11px;
+        background: #faf9ff;
+    }
+
+    .form-card-body .form-check-input {
+        width: 17px;
+        height: 17px;
+        margin-top: 0.15em;
+        cursor: pointer;
+    }
+
+    .form-card-body .form-check-input:checked {
+        border-color: #6d4aff;
+        background-color: #6d4aff;
+    }
+
+    .form-card-body .form-check-input:focus {
+        border-color: #8b73ff;
+        box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.12);
+    }
+
+    .form-card-body .form-check-label {
+        color: #374151;
+        font-size: 0.9rem;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    /* =========================
+       ERRORES DE VALIDACIÓN
+    ========================= */
+
+    .error-message {
+        margin-top: 7px;
+        color: #dc2626;
+        font-size: 0.82rem;
+    }
+
+    .form-card-body .alert-danger {
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        font-size: 0.88rem;
+    }
+
+    /* =========================
+       PIE Y BOTONES
+    ========================= */
+
+    .form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 20px 27px;
+        border-top: 1px solid #efedf5;
+        background: #fcfbff;
+    }
+
+    .form-footer .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 43px;
+        padding: 10px 17px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    .form-footer .btn-light {
+        border: 1px solid #dedee8;
+        background: #ffffff;
+        color: #5f6472;
+    }
+
+    .form-footer .btn-light:hover {
+        border-color: #c7c2d7;
+        background: #f5f4f9;
+        color: #34303f;
+    }
+
+    .form-footer .btn-dark {
+        border: 1px solid #6d4aff;
+        background: #6d4aff;
+        color: #ffffff;
+    }
+
+    .form-footer .btn-dark:hover {
+        border-color: #5835e8;
+        background: #5835e8;
+        box-shadow: 0 4px 12px rgba(109, 74, 255, 0.2);
+        transform: translateY(-1px);
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 768px) {
+        .edit-routine-page {
+            padding: 25px 18px;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+        }
+
+        .form-card-header,
+        .form-card-body {
+            padding: 22px;
+        }
+
+        .form-footer {
+            padding: 18px 22px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .edit-routine-page {
+            padding: 20px 13px;
+        }
+
+        .page-title {
+            font-size: 1.45rem;
+        }
+
+        .form-card {
+            border-radius: 14px;
+        }
+
+        .form-card-header,
+        .form-card-body {
+            padding: 18px;
+        }
+
+        .form-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+            padding: 17px 18px;
+        }
+
+        .form-footer a,
+        .form-footer button {
+            width: 100%;
+        }
+
+        .student-info {
+            padding: 14px;
+        }
+    }
+</style>
+
+<div class="edit-routine-page">
+
+    <!-- ENCABEZADO -->
+
+    <div class="page-header">
+
+        <a href="{% url 'detalle_rutina' rutina.id %}"
+           class="back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Volver a la rutina
+
+        </a>
+
+        <h1 class="page-title">
+            Editar rutina
+        </h1>
+
+        <p class="page-subtitle">
+            Modifica la información de la rutina y guarda los cambios.
+        </p>
+
+    </div>
+
+    <!-- TARJETA DEL FORMULARIO -->
+
+    <div class="form-card">
+
+        <div class="form-card-header">
+
+            <div class="form-header-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+
+            <div>
+                <h5>Información de la rutina</h5>
+                <p>Actualiza los datos y la configuración de esta rutina.</p>
+            </div>
+
+        </div>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="form-card-body">
+
+                <!-- ALUMNO ASIGNADO -->
+
+                <div class="student-info">
+
+                    <div class="student-info-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div>
+                        <small>Alumno asignado</small>
+
+                        <strong>
+                            {{ rutina.alumno.get_full_name|default:rutina.alumno.username }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <!-- CAMPOS DINÁMICOS -->
+
+                {% for field in form %}
+
+                    <div class="mb-4">
+
+                        {% if field.name == 'activa' %}
+
+                            <div class="form-check">
+
+                                {{ field }}
+
+                                <label
+                                    class="form-check-label"
+                                    for="{{ field.id_for_label }}">
+
+                                    {{ field.label }}
+
+                                </label>
+
+                            </div>
+
+                        {% else %}
+
+                            <label
+                                class="form-label"
+                                for="{{ field.id_for_label }}">
+
+                                {{ field.label }}
+
+                            </label>
+
+                            {{ field }}
+
+                        {% endif %}
+
+                        {% if field.help_text %}
+                            <div class="form-text">
+                                {{ field.help_text }}
+                            </div>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div class="error-message">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <!-- ERRORES GENERALES -->
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- BOTONES -->
+
+            <div class="form-footer">
+
+                <a
+                    href="{% url 'detalle_rutina' rutina.id %}"
+                    class="btn btn-light">
+
+                    <i class="bi bi-x-lg"></i>
+                    Cancelar
+
+                </a>
+
+                <button
+                    type="submit"
+                    class="btn btn-dark">
+
+                    <i class="bi bi-check-lg"></i>
+                    Guardar cambios
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,46 +1,212 @@
 {% extends 'core/base.html' %}
 
 {% block contenido %}
-<h2 class="mb-4">📊 Mi Historial</h2>
+
+<style>
+    :root {
+        --primary: #8b5cf6;
+        --primary-hover: #7c3aed;
+        --primary-light: #f5f3ff;
+        --dark-bg: #111827;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --border-color: #e2e8f0;
+    }
+
+    .page-header {
+        margin-bottom: 25px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 4px;
+        letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .history-card {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .history-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.05);
+    }
+
+    .history-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .routine-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .date-badge {
+        background-color: #f1f5f9;
+        color: var(--text-muted);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .session-notes {
+        background-color: var(--primary-light);
+        color: var(--primary-hover);
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .history-table {
+        margin: 0;
+    }
+
+    .history-table th {
+        background: #f8fafc;
+        color: var(--text-muted);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .history-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: var(--text-main);
+        font-size: 14px;
+    }
+
+    .weight-badge {
+        background: #f1f5f9;
+        color: var(--text-main);
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 60px 20px;
+        text-align: center;
+        color: var(--text-muted);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<!-- ENCABEZADO -->
+<div class="page-header">
+    <h1 class="page-title">📊 Mi Historial</h1>
+    <p class="page-subtitle">Registro cronológico de todas tus sesiones de entrenamiento finalizadas.</p>
+</div>
 
 {% if sesiones %}
     {% for sesion in sesiones %}
-    <div class="card shadow-sm p-4 mb-3">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <h5 class="mb-0">{{ sesion.rutina.nombre }}</h5>
-            <span class="text-muted small">📅 {{ sesion.fecha }}</span>
+    <div class="history-card">
+        
+        <div class="history-card-header">
+            <h5 class="routine-title">
+                <i class="bi bi-journal-check text-primary" style="color: var(--primary) !important;"></i>
+                {{ sesion.rutina.nombre }}
+            </h5>
+            <span class="date-badge">
+                <i class="bi bi-calendar3"></i> {{ sesion.fecha }}
+            </span>
         </div>
+
         {% if sesion.notas %}
-            <p class="text-muted small mb-3">💬 {{ sesion.notas }}</p>
+            <div class="session-notes">
+                <i class="bi bi-chat-left-text-fill mt-1"></i>
+                <span>{{ sesion.notas }}</span>
+            </div>
         {% endif %}
-        <table class="table table-sm align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Ejercicio</th>
-                    <th>Series</th>
-                    <th>Reps</th>
-                    <th>Peso</th>
-                    <th>Comentario</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for log in sesion.ejercicios_log.all %}
-                <tr>
-                    <td><strong>{{ log.ejercicio_rutina.ejercicio.nombre }}</strong></td>
-                    <td>{{ log.series_hechas }}</td>
-                    <td>{{ log.repeticiones_hechas }}</td>
-                    <td>{{ log.peso_kg }} kg</td>
-                    <td class="text-muted small">{{ log.comentario }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+
+        <div class="table-responsive">
+            <table class="table history-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Ejercicio</th>
+                        <th>Series</th>
+                        <th>Reps</th>
+                        <th>Peso</th>
+                        <th>Comentario</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in sesion.ejercicios_log.all %}
+                    <tr>
+                        <td>
+                            <strong>{{ log.ejercicio_rutina.ejercicio.nombre }}</strong>
+                        </td>
+                        <td>{{ log.series_hechas }}</td>
+                        <td>{{ log.repeticiones_hechas }}</td>
+                        <td>
+                            <span class="weight-badge">{{ log.peso_kg }} kg</span>
+                        </td>
+                        <td class="text-muted small">
+                            {% if log.comentario %}
+                                {{ log.comentario }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
     </div>
     {% endfor %}
 {% else %}
-    <div class="text-center py-5 text-muted">
-        <h4>Aún no tienes entrenamientos registrados</h4>
-        <p>Ve a tu rutina y registra tu primer entrenamiento.</p>
+    <!-- ESTADO VACÍO -->
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h4 class="fw-bold text-dark mb-2">Aún no tienes entrenamientos registrados</h4>
+        <p class="mb-0">Accede a tus rutinas asignadas y completa tu primer entrenamiento para verlo reflejado aquí.</p>
     </div>
 {% endif %}
+
 {% endblock %}
